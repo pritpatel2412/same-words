@@ -1,4 +1,4 @@
-const selected = new URLSearchParams(location.search).get("ui") || sessionStorage.getItem("game-language");
+const selected = new URLSearchParams(location.search).get("ui") || "hi";
 export const ui = ["hi", "gu", "en"].includes(selected) ? selected : "hi";
 export const english = ui === "en";
 export const gujarati = ui === "gu";
@@ -95,9 +95,8 @@ export function switchLanguage(value, inventory, currentBase) {
   const available = inventory.filter(item => item.lang === lang);
   const target = available.find(item => item.base === currentBase) || available[0];
   if (!target) return false;
-  sessionStorage.setItem("game-language", value);
   sessionStorage.setItem("current-case", target.id);
   sessionStorage.removeItem("foreign-ear");
-  location.replace(location.pathname);
+  location.replace(value === "hi" ? "/" : "/?ui=" + value);
   return true;
 }

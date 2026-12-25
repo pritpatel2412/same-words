@@ -1,8 +1,8 @@
 import "./motion.js";
-import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=5";
-import { caseList, initialCase, wireScore } from "./challenge.js";
+import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=6";
+import { caseList, initialCase, wireScore } from "./challenge.js?v=6";
 import { playerGroup } from "./playback.js?v=4";
-import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=5";
+import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=6";
 
 const byId = id => document.getElementById(id);
 const form = byId("guess-form");

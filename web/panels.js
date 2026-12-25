@@ -1,4 +1,4 @@
-import { english, gujarati, languages, t, title, voiceName } from "./locale.js?v=5";
+import { english, gujarati, languages, t, title, voiceName } from "./locale.js?v=6";
 
 const panel = document.getElementById("panel");
 const body = document.getElementById("panel-body");

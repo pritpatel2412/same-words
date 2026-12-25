@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from api import database as db
 from api.scenes import scene_for
 from pipeline.cases import SPEAKERS
-from pipeline.config import DATA, ROOT
+from pipeline.config import DATA
 from pipeline.schema import EMOTIONS, SUSPECTS, Delivery, SuspectId
 
 router = APIRouter()
@@ -124,11 +124,6 @@ def verdict(saved: tuple) -> dict:
         "perceived": perceived,
         "matched": sum(perceived[key] == intended[key] for key in SUSPECTS),
     }
-
-
-@router.get("/", include_in_schema=False)
-def game_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "game.html", headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/api/cases")
