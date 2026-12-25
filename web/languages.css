@@ -1,5 +1,6 @@
 #interface {
-  min-width: 44px; min-height: 44px; border-radius: 50%;
+  border: none; background: var(--surface); font: inherit; cursor: pointer; padding: 0 10px;
+  min-width: 44px; min-height: 44px; border-radius: 100px;
   font-size: 14px; font-weight: 600; color: var(--ink);
 }
 #interface:hover { background: var(--surface); }
@@ -46,6 +47,9 @@ html:lang(en) .identity-label { font-size: 13px; }
 html:lang(en) .tag { font-size: 14px; }
 html:lang(en) h2 { letter-spacing: -.03em; }
 #sentence { overflow-wrap: anywhere; }
+#language:disabled svg:last-child { display: none; }
+html:lang(gu) h1 { line-height: 1.25; }
+html:lang(gu) .tag { font-size: 14px; }
 @media (min-width: 810px) {
   .statement { margin-top: 18px; }
   .statement > div { min-width: 0; }
@@ -65,7 +69,11 @@ html:lang(en) h2 { letter-spacing: -.03em; }
   .brand { font-size: 17px; gap: 4px; }
   nav { gap: 0; }
   .mast .pill { padding-inline: 11px; gap: 5px; font-size: 13px; }
-  #interface { font-size: 13px; }
+  #interface { font-size: 13px; padding: 0 6px; max-width: 82px; }
+  #shared, #language::before { display: none; }
+  .mast .pill { padding-inline: 10px; }
+  .brand { font-size: 16px; }
+  .mast .pill svg { display: none; }
   .spoken { gap: 8px; }
   #language { padding-inline: 4px; font-size: 13px; }
   #language::before { left: -3px; }

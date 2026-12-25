@@ -73,13 +73,14 @@ function waveform(canvas, audio) {
 
 export function playerGroup(all, onHeard, onError) {
   const english = document.documentElement.lang === "en";
+  const gu = document.documentElement.lang === "gu";
   const tracks = [];
   const lifetime = new AbortController();
   let sequence = false;
   function sequenceMode(value) {
     sequence = value;
     all.querySelector("use").setAttribute("href", value ? "#i-stop" : "#i-headphones");
-    all.querySelector("span").textContent = english ? (value ? "Stop" : "Play all") : (value ? "रोकें" : "सभी सुनें");
+    all.querySelector("span").textContent = gu ? (value ? "રોકો" : "બધા સાંભળો") : english ? (value ? "Stop" : "Play all") : (value ? "रोकें" : "सभी सुनें");
   }
   function stop() {
     sequenceMode(false);
@@ -90,7 +91,7 @@ export function playerGroup(all, onHeard, onError) {
     audio.play().catch(error => {
       if (error.name === "AbortError" || lifetime.signal.aborted) return;
       stop();
-      onError(english ? "Could not play audio. Press play again." : "आवाज़ नहीं चल सकी। फिर से प्ले दबाएँ।");
+      onError(gu ? "અવાજ વાગ્યો નથી. ફરી પ્રયાસ કરો." : english ? "Could not play audio. Press play again." : "आवाज़ नहीं चल सकी। फिर से प्ले दबाएँ।");
     });
   }
   all.onclick = () => {
@@ -107,12 +108,12 @@ export function playerGroup(all, onHeard, onError) {
     const range = card.querySelector("input[type=range]");
     const time = card.querySelector("time");
     const wave = waveform(card.querySelector("canvas"), audio);
-    range.setAttribute("aria-label", english ? "Seek voice " + id : "आवाज़ " + id + " में आगे या पीछे जाएँ");
+    range.setAttribute("aria-label", gu ? "અવાજ " + id + " આગળ પાછળ કરો" : english ? "Seek voice " + id : "आवाज़ " + id + " में आगे या पीछे जाएँ");
     function mark(active) {
       card.classList.toggle("playing", active);
       document.body.classList.toggle("speaking", tracks.some(track => !track.paused));
       button.querySelector("use").setAttribute("href", active ? "#i-pause" : "#i-play");
-      button.setAttribute("aria-label", english ? (active ? "Pause " : "Play ") + id : "आवाज़ " + id + (active ? " रोकें" : " सुनें"));
+      button.setAttribute("aria-label", gu ? id + (active ? " રોકો" : " સાંભળો") : english ? (active ? "Pause " : "Play ") + id : "आवाज़ " + id + (active ? " रोकें" : " सुनें"));
     }
     mark(false);
     const update = () => {

@@ -1,7 +1,7 @@
 import "./motion.js";
-import { english, sceneText, setupLocale, t } from "./locale.js";
-import { playerGroup } from "./playback.js?v=3";
-import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=3";
+import { gujarati, sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=4";
+import { playerGroup } from "./playback.js?v=4";
+import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=4";
 
 const byId = id => document.getElementById(id);
 const form = byId("guess-form");
@@ -32,21 +32,21 @@ function guide() {
   const done = results[data.id];
   const ready = count === 3 && chosen;
   button.classList.toggle("ready", Boolean(ready));
-  button.querySelector("span").textContent = done ? t("नतीजा देखें", "See verdict") : t("फ़ैसला दर्ज करें", "Accuse");
+  button.querySelector("span").textContent = done ? t("नतीजा देखें", "See verdict", "પરિણામ જુઓ") : t("फ़ैसला दर्ज करें", "Accuse", "નિર્ણય આપો");
   document.querySelectorAll(".steps i").forEach((dot, i) => dot.classList.toggle("done", i < count));
-  byId("direction").textContent = done ? t("आपका फ़ैसला दर्ज हो गया है।", "Your verdict is in.")
-    : ready ? t("आपने संदिग्ध " + chosen + " को चुना है।", "You chose suspect " + chosen + ".")
-    : count === 3 ? t("संदिग्ध चुनने के लिए तस्वीर पर टैप करें।", "Tap a portrait to choose a suspect.")
-    : count ? t("अभी " + (3 - count) + " आवाज़ों के भाव चुनने हैं।", count + " of 3 voices tagged.")
-    : t("तीनों आवाज़ें सुनें और उनकी भावनाएँ चुनें।", "Listen and tag each voice with the emotion you hear.");
+  byId("direction").textContent = done ? t("आपका फ़ैसला दर्ज हो गया है।", "Your verdict is in.", "તમારો નિર્ણય નોંધાયો છે.")
+    : ready ? t("आपने संदिग्ध " + chosen + " को चुना है।", "You chose suspect " + chosen + ".", "તમે " + chosen + " પસંદ કર્યું છે.")
+    : count === 3 ? t("संदिग्ध चुनने के लिए तस्वीर पर टैप करें।", "Tap a portrait to choose a suspect.", "શંકાસ્પદ વ્યક્તિ પસંદ કરવા ફોટો પર ટૅપ કરો.")
+    : count ? t("अभी " + (3 - count) + " आवाज़ों के भाव चुनने हैं।", count + " of 3 voices tagged.", "૩માંથી " + count + " અવાજના ભાવ પસંદ કર્યા.")
+    : t("तीनों आवाज़ें सुनें और उनकी भावनाएँ चुनें।", "Listen and tag each voice with the emotion you hear.", "દરેક અવાજ સાંભળો અને તેનો ભાવ પસંદ કરો.");
 }
 function lock(locked) {
   for (const el of voices.querySelectorAll(".tag, input[type=radio]")) el.disabled = locked;
 }
 function showTag(tag, id) {
   const value = tags[id];
-  tag.setAttribute("aria-label", t("आवाज़ " + id + " की भावना " + (labels[value] || "चुनें"), "Voice " + id + ", " + (labels[value] || "choose emotion")));
-  if (!value) { tag.querySelector("span").textContent = t("भावना चुनें", "Choose emotion"); return; }
+  tag.setAttribute("aria-label", t("आवाज़ " + id + " की भावना " + (labels[value] || "चुनें"), "Voice " + id + ", " + (labels[value] || "choose emotion"), "અવાજ " + id + ", " + (labels[value] || "ભાવ પસંદ કરો")));
+  if (!value) { tag.querySelector("span").textContent = t("भावना चुनें", "Choose emotion", "ભાવ પસંદ કરો"); return; }
   tag.querySelector("span").textContent = labels[value];
   tag.querySelector("use").setAttribute("href", "#i-check");
   tag.classList.add("filled");
@@ -56,7 +56,7 @@ function voiceCard(suspect, index) {
   const card = byId("voice-card").content.firstElementChild.cloneNode(true);
   card.style.setProperty("--delay", .09 + .07 * index + "s");
   setPortrait(card.querySelector(".portrait"), portrait);
-  card.querySelector(".identity-label").firstChild.textContent = t("संदिग्ध ", "Suspect ");
+  card.querySelector(".identity-label").firstChild.textContent = t("संदिग्ध ", "Suspect ", "શંકાસ્પદ ");
   card.querySelector("b").textContent = id;
   const radio = card.querySelector("input");
   radio.value = id;
@@ -66,7 +66,7 @@ function voiceCard(suspect, index) {
   showTag(tag, id);
   tag.onclick = () => {
     if (!heard.has(id)) {
-      byId("direction").textContent = t("पहले आवाज़ " + id + " सुनें।", "Listen to voice " + id + " first.");
+      byId("direction").textContent = t("पहले आवाज़ " + id + " सुनें।", "Listen to voice " + id + " first.", "પહેલાં " + id + " નો અવાજ સાંભળો.");
       card.querySelector(".play").click();
       return;
     }
@@ -88,7 +88,7 @@ function display() {
   currentBase = inventory.find(item => item.id === data.id).base;
   const number = cases.findIndex(item => item.base === currentBase) + 1;
   variants = inventory.filter(item => item.base === currentBase);
-  if (variants.length < 2) variants = inventory.filter(item => item.base === cases[0].base);
+  byId("interface").disabled = false;
   sceneText(data, number, cases.length, variants);
   sessionStorage.setItem("current-case", data.id);
   byId("segments").replaceChildren(...cases.map(item => {
@@ -114,14 +114,14 @@ async function openCase(id) {
   byId("load").hidden = false;
   try {
     inventory ??= await api("cases");
-    cases = [...new Map(inventory.slice().reverse().map(item => [item.base, item])).values()]
-      .sort((a, b) => a.base.localeCompare(b.base));
+    cases = inventory.filter(item => item.lang === (gujarati ? "gu-IN" : "hi-IN")).sort((a, b) => a.base.localeCompare(b.base));
     if (!cases.length) {
       inventory = null;
       throw new Error("empty");
     }
     const choice = id || sessionStorage.getItem("current-case");
-    data = await api("cases/" + (inventory.find(item => item.id === choice) || cases[0]).id);
+    const pool = id || sessionStorage.getItem("foreign-ear") === choice ? inventory : cases;
+    data = await api("cases/" + (pool.find(item => item.id === choice) || cases[0]).id);
     display();
     if (previous) {
       byId("case-title").focus({preventScroll: true});
@@ -129,7 +129,7 @@ async function openCase(id) {
     }
   } catch (error) {
     byId("load").hidden = true;
-    message(error.message === "empty" ? t("अभी कोई मामला उपलब्ध नहीं है।", "No cases available yet.") : t("मामला नहीं खुल सका।", "Could not load the case."));
+    message(error.message === "empty" ? t("अभी कोई मामला उपलब्ध नहीं है।", "No cases available yet.", "હાલમાં કોઈ કેસ ઉપલબ્ધ નથી.") : t("मामला नहीं खुल सका।", "Could not load the case.", "કેસ ખૂલી શક્યો નથી."));
     byId("retry").hidden = false;
     byId("retry").onclick = () => openCase(id);
   }
@@ -149,8 +149,8 @@ form.onsubmit = async event => {
   if (missing !== -1 || !suspect) {
     const target = missing !== -1 ? voices.children[missing].querySelector(".tag") : form.elements.suspect[0];
     target.focus();
-    byId("direction").textContent = missing !== -1 ? t("आवाज़ " + data.suspects[missing].id + " का भाव चुनें।", "Tag voice " + data.suspects[missing].id + " first.")
-      : t("जिस पर शक है उसकी तस्वीर चुनें।", "Select a portrait first.");
+    byId("direction").textContent = missing !== -1 ? t("आवाज़ " + data.suspects[missing].id + " का भाव चुनें।", "Tag voice " + data.suspects[missing].id + " first.", data.suspects[missing].id + " નો ભાવ પસંદ કરો.")
+      : t("जिस पर शक है उसकी तस्वीर चुनें।", "Select a portrait first.", "પહેલાં એક ફોટો પસંદ કરો.");
     return;
   }
   player.stop();
@@ -165,7 +165,7 @@ form.onsubmit = async event => {
     });
   } catch {
     lock(false);
-    message(t("फ़ैसला दर्ज नहीं हुआ। फिर से कोशिश करें।", "Could not save your guess. Please try again."));
+    message(t("फ़ैसला दर्ज नहीं हुआ। फिर से कोशिश करें।", "Could not save your guess. Please try again.", "નિર્ણય નોંધાયો નથી. ફરી પ્રયાસ કરો."));
     return;
   } finally {
     switcher.disabled = button.disabled = pending = picker.disabled = false;
@@ -185,11 +185,9 @@ byId("help").onclick = () => { player?.stop(); help(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) player?.stop(); });
 switcher.onclick = () => {
   player.stop();
-  spokenMenu(variants, data.id, results, openCase);
+  spokenMenu(variants, data.id, results, id => { sessionStorage.setItem("foreign-ear", id); openCase(id); });
 };
-byId("interface").onclick = () => {
-  if (pending) return;
-  sessionStorage.setItem("ui", english ? "hi" : "en");
-  location.reload();
+byId("interface").onchange = event => {
+  if (!pending) switchLanguage(event.target.value, inventory, currentBase);
 };
 openCase();
