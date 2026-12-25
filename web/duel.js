@@ -29,9 +29,9 @@ function renderStats(stats) {
   if (!stats) return;
   const h = stats.human, b = stats.bulbul;
   el("st-human").textContent = h.n ? pct(h.hits / h.n) : "—";
-  el("st-human-n").textContent = `n=${h.n}`;
+  el("st-human-n").textContent = `${h.hits} ${h.hits === 1 ? "win" : "wins"}`;
   el("st-ai").textContent = b.n ? pct(b.hits / b.n) : "—";
-  el("st-ai-n").textContent = `n=${b.n}`;
+  el("st-ai-n").textContent = `${b.hits} ${b.hits === 1 ? "win" : "wins"}`;
 }
 function renderOwned() {
   const entries = Object.entries(owned());
@@ -107,10 +107,21 @@ drawOrb(0, false);
 // ---------------- CREATOR MODE ----------------
 let selSentence = "", selEmotion = "", recWavB64 = "", recorder, recStream, recStart = 0, timerId, analyser, meterCtx;
 
-function syncLaunch() {
-  el("launch-duel").disabled = !(selSentence && selEmotion && recWavB64 && el("consent-box").checked);
+function syncLaunch(updateHint = true) {
+  const missing = [];
+  if (!selSentence) missing.push("choose a line");
+  if (!selEmotion) missing.push("pick an emotion");
+  if (!recWavB64) missing.push("record 1–12 s audio");
+  if (!el("consent-box").checked) missing.push("accept the terms");
+  el("launch-duel").disabled = missing.length > 0;
+  if (updateHint && recorder?.state !== "recording") {
+    const need = missing.length > 1 ? `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}` : missing[0];
+    el("create-status").textContent = missing.length
+      ? `To continue: ${need}.`
+      : "Ready to create your duel challenge.";
+  }
 }
-el("consent-box").onchange = syncLaunch;
+el("consent-box").onchange = () => syncLaunch();
 
 async function initCreate() {
   const res = await fetch("/api/duel/config");
@@ -128,10 +139,11 @@ async function initCreate() {
     };
     return b;
   }));
-  el("emotion-list").replaceChildren(...cfg.emotions.map(em => {
+  el("emotion-list").replaceChildren(...cfg.emotions.map((em, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "mood-btn"; b.setAttribute("role", "radio");
-    b.textContent = MOOD_LABELS[em] || em; b.setAttribute("aria-checked", "false");
+    b.textContent = MOOD_LABELS[em] || em; b.setAttribute("aria-checked", String(i === 0));
+    if (i === 0) selEmotion = em;
     b.onclick = () => {
       selEmotion = em;
       el("emotion-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
@@ -139,6 +151,7 @@ async function initCreate() {
     };
     return b;
   }));
+  syncLaunch();
 }
 
 function stopRecording() {
@@ -147,6 +160,7 @@ function stopRecording() {
   clearInterval(timerId);
   el("rec-btn").classList.remove("recording");
   el("rec-btn").setAttribute("aria-label", "Record again");
+  el("rec-label").textContent = "Tap to record again";
   recStream?.getTracks().forEach(t => t.stop());
   meterCtx?.close().catch(() => {});
   orbLevel = 0; drawOrb(0, false);
@@ -173,17 +187,18 @@ el("rec-btn").onclick = async () => {
       el("create-status").textContent = "Encoding clean WAV…";
       try {
         recWavB64 = await blobToWavB64(blob);
-        el("create-status").textContent = "Ready. Check consent & launch!";
+        syncLaunch(true);
       } catch {
         recWavB64 = "";
         el("create-status").textContent = "Could not encode audio. Try recording again.";
+        syncLaunch(false);
       }
-      syncLaunch();
     };
     recorder.start();
     recStart = performance.now();
     el("rec-btn").classList.add("recording");
     el("rec-btn").setAttribute("aria-label", "Stop recording");
+    el("rec-label").textContent = "Tap to stop";
     const tick = () => {
       analyser.getByteFrequencyData(data);
       orbLevel = data.reduce((a, b) => a + b, 0) / (data.length * 255);
@@ -234,7 +249,7 @@ el("launch-duel").onclick = async () => {
   } catch {
     el("create-status").textContent = "Network error. Please retry.";
   } finally {
-    syncLaunch();
+    syncLaunch(false);
   }
 };
 

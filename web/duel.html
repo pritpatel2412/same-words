@@ -19,8 +19,8 @@
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
   <link rel="stylesheet" href="/assets/shell.css?v=17">
-  <link rel="stylesheet" href="/assets/duel.css?v=18">
-  <script type="module" src="/assets/duel.js?v=17"></script>
+  <link rel="stylesheet" href="/assets/duel.css?v=20">
+  <script type="module" src="/assets/duel.js?v=18"></script>
 </head>
 <body>
   <header class="mast">
@@ -50,16 +50,16 @@
         <p class="deck" id="duel-sub">One neutral line. One secret emotion. Your friend hears both blind.</p>
       </div>
       <div class="score-board" id="duel-stats">
-        <div class="sb-side"><span>Human</span><strong id="st-human">—</strong><small id="st-human-n">n=0</small></div>
+        <div class="sb-side"><span>Human</span><strong id="st-human">—</strong><small id="st-human-n">0 wins</small></div>
         <div class="sb-vs" aria-hidden="true">VS</div>
-        <div class="sb-side"><span>AI</span><strong id="st-ai">—</strong><small id="st-ai-n">n=0</small></div>
+        <div class="sb-side"><span>AI</span><strong id="st-ai">—</strong><small id="st-ai-n">0 wins</small></div>
       </div>
     </section>
 
     <!-- CREATOR MODE -->
     <section id="create-view" class="stage-grid">
       <article class="fx-card step-card">
-        <small class="step-num">01 · Neutral line (Prism-verified)</small>
+        <small class="step-num">01 · Choose a neutral line</small>
         <div id="sentence-list" class="choice-list" role="radiogroup" aria-label="Neutral sentence"></div>
         <small class="step-num" style="margin-top:20px">02 · Secret emotion</small>
         <div id="emotion-list" class="mood-grid" role="radiogroup" aria-label="Secret emotion"></div>
@@ -70,17 +70,19 @@
         <div class="orb-stage">
           <canvas id="orb-canvas" width="240" height="240" aria-hidden="true"></canvas>
           <button type="button" id="rec-btn" class="rec-orb" aria-label="Start recording">
-            <span id="rec-icon"></span>
+            <svg id="rec-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+            <span id="rec-icon" hidden></span>
           </button>
           <span class="rec-timer" id="rec-timer">0.0 / 12.0 s</span>
         </div>
+        <span class="rec-label" id="rec-label">Tap to record</span>
         <audio id="rec-preview" controls hidden></audio>
         <label class="consent-row">
           <input type="checkbox" id="consent-box">
           <span>Anonymous clip stored for this blind duel only, auto-deleted in 7 days, never cloned.</span>
         </label>
-        <button type="button" id="launch-duel" class="pill primary full-btn" disabled>Launch blind duel →</button>
-        <p id="create-status" class="status-msg" role="status"></p>
+        <button type="button" id="launch-duel" class="pill primary full-btn" disabled>Create duel challenge →</button>
+        <p id="create-status" class="status-msg" role="status">To continue: record 1–12 s audio and accept the terms.</p>
       </article>
     </section>
 
