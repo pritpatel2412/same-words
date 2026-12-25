@@ -32,3 +32,22 @@ In another terminal, run `python -m pipeline.killtest links`. Give each of the t
 Run `python -m pipeline.killtest report` to print overall and per-delivery accuracy from `data/killtest_report.json`. The decision stays pending until all three listeners have finished. At 60% overall accuracy, continue with all five deliveries. Below 60%, keep deliveries that reach 60% individually and reconsider the game if fewer than three qualify.
 
 Generated speech, trial data, and credentials stay local.
+
+## Hindi game pilot
+
+The build uses Sarvam 105B to draft cases, Prism to check that the words alone are neutral, Bulbul to render scripted deliveries, and Saaras to verify the spoken words. Python assigns the culprit and rotates speakers across deliveries. The server reveals intended deliveries after all three voices are tagged and a suspect is accused.
+
+```sh
+python -m pipeline.prepare_cases prepare
+python -m pipeline.prepare_cases calibrate
+python -m pipeline.build
+```
+
+Use review mode locally to listen to unapproved clips. Review-mode guesses are stored in a separate database.
+
+```powershell
+$env:SAME_WORDS_REVIEW = '1'
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8001
+```
+
+Open `http://127.0.0.1:8001`. After checking the Hindi and all three clips for a case, approve it with `python -m pipeline.approve_cases c01` using the reviewed case ID. Run without review mode for public play. The Dockerfile packages the local catalogue and audio for a private deployment build. Use a persistent volume at `/var/lib/same-words` for the container’s SQLite state.

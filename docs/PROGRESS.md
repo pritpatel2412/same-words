@@ -19,3 +19,6 @@
 
 - The initial listening sample contains one completed English session and 12 correct labels out of 30 (40%). Correct per delivery out of six: neutral 2, happy 1, sad 2, afraid 3, angry 4. The full three-person test is incomplete. Prit directed us to continue with a Hindi pilot using the partial result.
 - Sarvam confirmed receipt of the Started update with XForce and the published X post. Review is pending.
+- Eight Hindi cases passed the text gates. On 20 calibration examples, all 10 neutral items passed and all 10 emotional items were rejected at 0.30.
+- All 24 candidate clips passed the audio checks and Saaras word-error limit. A cached rerun produced the same catalogue.
+- The local Hindi pilot passed a 360-pixel browser check covering playback, three perception tags, accusation, and reveal. The test guess is separate from listening results. Case approval and public deployment are pending.

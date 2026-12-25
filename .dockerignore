@@ -1,0 +1,13 @@
+**
+!requirements.txt
+!api/
+!api/*.py
+!pipeline/
+!pipeline/*.py
+!web/
+!web/*
+!data/
+!data/deliveries.json
+!data/cases.json
+!data/audio/
+!data/audio/*.wav
