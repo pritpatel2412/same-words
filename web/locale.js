@@ -94,11 +94,11 @@ export function setupLocale() {
   if ($("#nav-wars")) $("#nav-wars").textContent = t("जंग", "Wars", "જંગ");
   $("#nav-report").textContent = t("रिपोर्ट", "Report", "અહેવાલ");
   $("#nav-lab").textContent = t("लैब", "Lab", "લૅબ");
-  $("#chip-words").textContent = t("तटस्थ पाठ", "Neutral text", "તટસ્થ લખાણ");
+  $("#chip-words").textContent = t("सामान्य वाक्य", "Neutral text", "તટસ્થ લખાણ");
   $("#chip-blind").textContent = t("3 आवाज़ें", "3 voices", "૩ અવાજ");
   $("#chip-lab").textContent = t("लैब →", "Lab →", "લૅબ →");
   $("#report").textContent = t("सुनने की रिपोर्ट", "Perception report", "શ્રવણ અહેવાલ");
-  $("#consent").textContent = t("आवाज़ें एआई की हैं। शोध के लिए जवाब, उपलब्ध देश कोड और ट्रैफ़िक संकेत सहेजे जाते हैं।",
+  $("#consent").textContent = t("आवाज़ें एआई द्वारा बनाई गई हैं। शोध के लिए आपके जवाब, देश का नाम और बुनियादी उपयोग डेटा सुरक्षित रखा जाता है।",
     "AI voices. We save guesses, country codes when available, and traffic signals for research.",
     "આવાજો એઆઈના છે. સંશોધન માટે જવાબો, ઉપલબ્ધ દેશ કોડ અને ટ્રાફિક સંકેતો સાચવીએ છીએ.");
 }

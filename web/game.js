@@ -1,5 +1,5 @@
 import "./motion.js";
-import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=traffic";
+import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=18";
 import { caseList, initialCase, wireScore } from "./challenge.js?v=15";
 import { playerGroup } from "./playback.js?v=12";
 import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=15";
@@ -60,7 +60,7 @@ function guide() {
     : ready ? t(chosen + " चुना · तैयार", "Pick " + chosen + " · ready", chosen + " પસંદ · તૈયાર")
     : count === 3 ? t("3/3 भाव · तस्वीर चुनें", "3/3 tagged · pick portrait", "૩/૩ ભાવ · ફોટો પસંદ કરો")
     : count ? `${count}/3 ` + t("भाव चुने", "tagged", "ભાવ")
-    : t("सुनें → भाव चुनें → फ़ैसला", "Listen → tag → accuse", "સાંભળો → ભાવ → નિર્ણય");
+    : t("सुनें → भाव चुनें → फ़ैसला करें", "Listen → tag → accuse", "સાંભળો → ભાવ → નિર્ણય");
 }
 function lock(locked) {
   for (const el of voices.querySelectorAll(".mood-chip, input[type=radio]")) el.disabled = locked;

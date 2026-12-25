@@ -151,12 +151,10 @@ a.meta-chip:hover { color: var(--ink); background: rgb(255 255 255 / 11%); }
 /* Inline 1-tap emotion chip grid inside each card */
 .inline-tags {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   margin: 0 var(--pad);
 }
-.inline-tags .mood-chip:nth-child(-n+3) { grid-column: span 2; }
-.inline-tags .mood-chip:nth-child(n+4) { grid-column: span 3; }
 .mood-chip {
   display: inline-flex;
   align-items: center;
@@ -261,13 +259,10 @@ a.meta-chip:hover { color: var(--ink); background: rgb(255 255 255 / 11%); }
   .tabs a { flex: 1; min-height: 36px; padding: 0 4px; font-size: 11px; }
   .keycap { display: none; }
   .heard-badge { left: 12px; top: 12px; }
-  .inline-tags { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 540px) {
   .wrap-top { margin-top: 14px; }
-  .inline-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
-  .inline-tags .mood-chip:nth-child(-n+3), .inline-tags .mood-chip:nth-child(n+4) { grid-column: auto; }
-  .mood-chip:last-child { grid-column: 1 / -1 !important; }
+  .inline-tags { margin-bottom: 12px; }
   .scene-chips { margin-top: 12px; gap: 6px; }
   .meta-chip { font-size: 11px; padding: 3px 9px; }
   .voice { padding-bottom: 4px; }
