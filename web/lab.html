@@ -19,11 +19,11 @@
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
   <link rel="stylesheet" href="/assets/shell.css?v=17">
-  <link rel="stylesheet" href="/assets/lab.css?v=11">
-  <link rel="stylesheet" href="/assets/duel.css?v=18">
-  <script type="module" src="/assets/lab.js?v=15"></script>
+  <link rel="stylesheet" href="/assets/lab.css?v=12">
+  <link rel="stylesheet" href="/assets/duel.css?v=19">
+  <script type="module" src="/assets/lab.js?v=17"></script>
   <script type="module" src="/assets/reader.js"></script>
-  <script type="module" src="/assets/cues.js?v=17"></script>
+  <script type="module" src="/assets/cues.js?v=18"></script>
 </head>
 <body>
   <header class="mast">
@@ -48,7 +48,7 @@
       <p class="eyebrow">Evaluation harness</p>
       <h1>Inside the audio lab</h1>
       <p class="deck">See how we check each voice and measure what listeners hear.</p>
-      <a href="/language-wars" class="pill inline-cta">Language Wars →</a>
+      <a href="/language-wars" class="pill inline-cta wars-cta">Language Wars →</a>
       <div class="hero-stats" id="hero-stats"></div>
       <p id="snapshot-date" class="footnote" hidden></p>
     </section>
@@ -64,7 +64,7 @@
     <section class="lab-section" id="cues">
       <div class="sec-head">
         <h2>What gave it away? · Single-cue A/B</h2>
-        <p>Same speaker, same neutral line, one DSP cue changed. Vote blind to measure which cue shifts perception.</p>
+        <p>Same speaker, same neutral line, one audio cue changed. Vote blind to measure which cue shifts perception.</p>
       </div>
       <div class="card fx-card" id="cue-lab" aria-live="polite">Loading cue pair…</div>
     </section>
@@ -72,7 +72,7 @@
     <section class="lab-section" id="calibration-sec" hidden>
       <div class="sec-head">
         <h2>Prism gate · 20 test lines</h2>
-        <p>≤30% non-neutral passes.</p>
+        <p>Clips pass if emotional tone is 30% or lower.</p>
       </div>
       <div class="card">
         <div id="cal-summary" class="cal-summary"></div>
@@ -84,21 +84,21 @@
     <section class="lab-section" id="acoustics-sec" hidden>
       <div class="sec-head">
         <h2>Acoustic fingerprints</h2>
-        <p>librosa medians across approved clips.</p>
+        <p>Median acoustic measurements across approved clips.</p>
       </div>
       <div class="card">
         <div class="pill-row" id="metric-tabs" role="tablist" aria-label="Acoustic metric"></div>
         <div id="ac-bars" class="ac-bars"></div>
-        <p class="footnote">Audio differs physically ≠ humans hear the emotion.</p>
+        <p class="footnote">Physical differences in audio do not always match what human listeners perceive.</p>
       </div>
     </section>
 
     <div class="split">
-      <section class="card spot" id="killtest-card" hidden>
+      <section class="card" id="killtest-card" hidden>
         <div class="kt-head">
           <div class="kt-ring" id="kt-ring" aria-hidden="true"></div>
           <div>
-            <p class="eyebrow-inv">Kill test · pending</p>
+            <p class="eyebrow">Validation benchmark: Pending</p>
             <strong id="kt-score">—</strong>
             <p id="kt-meta"></p>
           </div>
@@ -109,17 +109,17 @@
         <h2>The Reader</h2>
         <div id="chance-compare" class="chance-compare" aria-live="polite">Loading comparison…</div>
         <p id="reader-method" class="footnote" hidden></p>
-        <a href="/report" class="pill inline-cta">Confusion matrix →</a>
+        <a href="/report" class="pill inline-cta">View confusion matrix →</a>
       </section>
     </div>
 
     <section class="lab-section">
       <div class="sec-head"><h2>Roadmap</h2></div>
       <div class="roadmap">
-        <article class="rm-card"><span class="status live">Live</span><h3>10 languages</h3><p>Foreign Ear rounds.</p></article>
-        <article class="rm-card"><span class="status live">Live</span><h3>Global ranks</h3><p>Funny codenames + tiers.</p></article>
-        <article class="rm-card"><span class="status pending">1 / 3</span><h3>Kill test</h3><p>2 listeners left.</p></article>
-        <article class="rm-card"><span class="status live">Live</span><h3>Human vs. AI</h3><p>Blind voice duel.</p></article>
+        <article class="rm-card"><div class="rm-top"><h3>10 languages</h3><span class="status live">Live</span></div><p>Foreign Ear rounds.</p></article>
+        <article class="rm-card"><div class="rm-top"><h3>Global ranks</h3><span class="status live">Live</span></div><p>Funny codenames + tiers.</p></article>
+        <article class="rm-card"><div class="rm-top"><h3>Human validation test</h3><span class="status pending">1 / 3</span></div><p>2 listeners left.</p></article>
+        <article class="rm-card"><div class="rm-top"><h3>Human vs. AI</h3><span class="status live">Live</span></div><p>Blind voice duel.</p></article>
       </div>
     </section>
   </main>

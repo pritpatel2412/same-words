@@ -31,7 +31,7 @@ if (root) {
     const pair = await res.json();
     const wrap = node("div", "cues-box");
     const head = node("div");
-    head.append(node("h3", "", pair.question), node("p", "muted", `“${pair.sentence}” — same speaker, one knob changed.`));
+    head.append(node("h3", "", pair.question), node("p", "muted", `“${pair.sentence}” (same speaker, one setting varied)`));
     const grid = node("div", "cue-pair");
     const status = node("p", "status-msg");
     const statsBox = node("div", "cue-bars");
@@ -55,7 +55,7 @@ if (root) {
         else { audio.pause(); play.classList.remove("playing"); }
       };
       audio.onended = () => play.classList.remove("playing");
-      const pick = node("button", "pill primary", `Pick ${side}`);
+      const pick = node("button", "pill cue-pick", `Pick ${side}`);
       pick.onclick = async () => {
         pick.disabled = true;
         const vr = await fetch("/api/cues/vote", {

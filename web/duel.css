@@ -172,6 +172,9 @@ h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.04em; font-weight: 500
 .cue-side:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px #383838; }
 .cue-side.edited { box-shadow: 0 0 0 1.5px #6a4cf5; }
 .cue-side.win { animation: slam-flip .48s var(--ease) both; }
+.cue-pick { background: transparent; color: var(--ink); border: 1px solid #fff; }
+.cue-pick:not(:disabled):hover { background: rgb(255 255 255 / 12%); }
+.cue-pick:disabled { opacity: .45; }
 .cue-bars { display: grid; gap: 10px; }
 .cue-stat-row { display: grid; grid-template-columns: 112px 1fr 104px; gap: 10px; align-items: center; font-size: 13px; }
 .cue-stat-row .track { height: 9px; border-radius: 100px; background: var(--lift); overflow: hidden; }

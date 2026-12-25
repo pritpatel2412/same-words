@@ -30,7 +30,7 @@ function renderHero(lab) {
     [String(p.cases), "Approved cases"],
     [String(p.clips), "Verified WAV clips"],
     [String(p.languages.length), "Indian languages"],
-    [p.wer_exact + "/" + p.wer_checked, "Clips at 0.00 WER"],
+    [p.wer_exact + "/" + p.wer_checked, "Clips with 0% word error rate"],
   ] : [
     ["10", "Target languages"],
     ["≤30%", "Prism non-neutral cap"],
@@ -99,7 +99,7 @@ function renderCalibration(cal) {
     node("span", "cal-badge", `Emotional rejected: ${cal.emotional_rejected} / ${cal.emotional_total}`),
     node("span", "cal-badge", `Threshold: ${(cal.threshold * 100).toFixed(0)}% non-neutral max`),
   );
-  const w = 680, h = 158, padL = 94, padR = 24;
+  const w = 680, h = 256, padL = 94, padR = 24;
   const sx = v => padL + Math.max(0, Math.min(1, v)) * (w - padL - padR);
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
@@ -111,22 +111,40 @@ function renderCalibration(cal) {
     svg.append(s);
     return s;
   };
-  add("rect", { x: sx(0), y: 18, width: sx(cal.threshold) - sx(0), height: 104, fill: "rgba(34,197,94,0.06)", rx: 8 });
-  add("rect", { x: sx(cal.threshold), y: 18, width: sx(1) - sx(cal.threshold), height: 104, fill: "rgba(106,76,245,0.08)", rx: 8 });
+  add("rect", { x: sx(0), y: 18, width: sx(cal.threshold) - sx(0), height: 212, fill: "rgba(34,197,94,0.06)", rx: 8 });
+  add("rect", { x: sx(cal.threshold), y: 18, width: sx(1) - sx(cal.threshold), height: 212, fill: "rgba(106,76,245,0.08)", rx: 8 });
+  add("line", { x1: padL, x2: w - padR, y1: 146, y2: 146, stroke: "#1f1f1f", "stroke-width": 1 });
   add("text", { x: (sx(0) + sx(cal.threshold)) / 2, y: 13, fill: "#22c55e", "font-size": 10, "text-anchor": "middle" }, "PASS ≤ 30%");
   add("text", { x: (sx(cal.threshold) + sx(1)) / 2, y: 13, fill: "#9f87ff", "font-size": 10, "text-anchor": "middle" }, "REJECT > 30%");
   for (const tick of [0, 0.3, 0.5, 0.75, 1]) {
     const x = sx(tick);
-    add("line", { x1: x, x2: x, y1: 18, y2: 122, stroke: tick === cal.threshold ? "#09f" : "#232323", "stroke-dasharray": tick === cal.threshold ? "4 4" : "0", "stroke-width": tick === cal.threshold ? 1.5 : 1 });
-    add("text", { x, y: 142, fill: tick === cal.threshold ? "#09f" : "#888", "font-size": 11, "text-anchor": "middle" }, Math.round(tick * 100) + "%");
+    add("line", { x1: x, x2: x, y1: 18, y2: 230, stroke: tick === cal.threshold ? "#09f" : "#232323", "stroke-dasharray": tick === cal.threshold ? "4 4" : "0", "stroke-width": tick === cal.threshold ? 1.5 : 1 });
+    add("text", { x, y: 248, fill: tick === cal.threshold ? "#09f" : "#888", "font-size": 11, "text-anchor": "middle" }, Math.round(tick * 100) + "%");
   }
-  add("text", { x: 8, y: 54, fill: "#fff", "font-size": 12 }, "Neutral");
-  add("text", { x: 8, y: 98, fill: "#999", "font-size": 12 }, "Emotional");
+  add("text", { x: 8, y: 84, fill: "#fff", "font-size": 12 }, "Neutral");
+  add("text", { x: 8, y: 190, fill: "#999", "font-size": 12 }, "Emotional");
   const inspector = el("cal-inspector");
-  cal.rows.forEach((row, idx) => {
-    const cy = (row.group === "neutral" ? 50 : 94) + ((idx % 3) - 1) * 7;
+  const placed = [];
+  const offsets = Array.from({ length: 21 }, (_, k) => k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 6);
+  const minDist = 11.5;
+  const rows = cal.rows.map((row, idx) => ({ row, idx })).sort((a, b) => a.row.max_emotion - b.row.max_emotion);
+  rows.forEach(({ row, idx }) => {
+    const x = sx(row.max_emotion);
+    const base = row.group === "neutral" ? 79 : 186;
+    const minY = row.group === "neutral" ? 25 : 154;
+    const maxY = row.group === "neutral" ? 139 : 222;
+    let cy = base;
+    let bestClear = -1;
+    for (const dy of offsets) {
+      const y = base + dy;
+      if (y < minY || y > maxY) continue;
+      const clear = placed.reduce((m, p) => Math.min(m, Math.hypot(x - p.x, y - p.y)), Infinity);
+      if (clear >= minDist) { cy = y; break; }
+      if (clear > bestClear) { bestClear = clear; cy = y; }
+    }
+    placed.push({ x, y: cy });
     const dot = add("circle", {
-      class: "cal-dot", cx: sx(row.max_emotion), cy, r: 6.5, tabindex: 0,
+      class: "cal-dot", cx: x, cy, r: 4.5, tabindex: 0,
       fill: row.group === "neutral" ? "#ffffff" : "#6a4cf5",
       stroke: "#090909", "stroke-width": 1.5,
     });
@@ -153,19 +171,35 @@ function renderAcoustics(pipeline) {
   const bars = el("ac-bars");
   function show(idx) {
     tabs.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", String(i === idx)));
-    const [key, , fmt, shift] = METRICS[idx];
+    const [key, , fmt] = METRICS[idx];
     const entries = MOODS.map(m => [m, pipeline.acoustics[m]?.[key], pipeline.acoustics[m]?.n || 0]).filter(([, v]) => typeof v === "number");
-    const min = shift ? Math.min(...entries.map(([, v]) => v), -30) : 0;
-    const max = shift ? Math.max(...entries.map(([, v]) => v), min + 1) : Math.max(...entries.map(([, v]) => v), 0.01);
-    bars.replaceChildren(...entries.map(([mood, val, n]) => {
+    const vals = entries.map(([, v]) => v);
+    const { min, max, ticks } = metricScale(key, vals);
+    const tickPct = t => ((t - min) / (max - min)) * 100;
+    const grid = node("div", "ac-bar-rows");
+    grid.append(...entries.map(([mood, val, n]) => {
       const row = node("div", "lab-bar");
       const track = node("div", "track");
+      for (const tk of ticks) {
+        const mark = node("i", "tick-line");
+        mark.style.left = tickPct(tk) + "%";
+        track.append(mark);
+      }
       const fill = node("span", "fill");
-      fill.style.width = Math.max(4, Math.min(100, ((val - min) / (max - min)) * 100)) + "%";
+      fill.style.width = Math.max(0, Math.min(100, tickPct(val))) + "%";
       track.append(fill);
       row.append(node("span", "name", mood), track, node("span", "val", `${fmt(val)} (n=${n})`));
       return row;
     }));
+    const axis = node("div", "ac-axis");
+    const scale = node("div", "ac-scale");
+    ticks.forEach(tk => {
+      const lbl = node("span", "", fmtTick(key, tk));
+      lbl.style.left = tickPct(tk) + "%";
+      scale.append(lbl);
+    });
+    axis.append(node("span"), scale, node("span"));
+    bars.replaceChildren(grid, axis);
   }
   tabs.replaceChildren(...METRICS.map(([, label], idx) => {
     const btn = node("button", "", label);
@@ -177,11 +211,31 @@ function renderAcoustics(pipeline) {
   show(0);
 }
 
+function metricScale(key, vals) {
+  if (key === "rms_db") {
+    const min = Math.floor(Math.min(...vals, -30) / 10) * 10;
+    const max = Math.ceil(Math.max(...vals, 0) / 10) * 10;
+    const step = (max - min) / 3;
+    return { min, max, ticks: [min, min + step, min + step * 2, max] };
+  }
+  const unit = { duration_s: 1, pause_ratio: 0.05, pitch_median_hz: 100, pitch_range_semitones: 5 }[key] || 1;
+  const max = Math.ceil(Math.max(...vals, 0.01) / unit) * unit;
+  const steps = Math.max(2, Math.min(4, Math.round(max / unit)));
+  return { min: 0, max, ticks: Array.from({ length: steps + 1 }, (_, i) => (max * i) / steps) };
+}
+function fmtTick(key, t) {
+  if (key === "pause_ratio") return Math.round(t * 100) + "%";
+  if (key === "duration_s") return Number(t.toFixed(1)) + " s";
+  if (key === "pitch_median_hz") return Math.round(t) + " Hz";
+  if (key === "pitch_range_semitones") return Math.round(t) + " st";
+  return Math.round(t) + " dB";
+}
+
 function renderKilltest(kt) {
   if (!kt) return;
   el("killtest-card").hidden = false;
   const r = 34, c = 2 * Math.PI * r, acc = kt.accuracy || 0;
-  el("kt-ring").innerHTML = `<svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="${r}" fill="none" stroke="rgba(9,9,9,0.35)" stroke-width="8"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(acc * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" fill="#fff" font-size="16" font-weight="600" text-anchor="middle">${kt.n ? Math.round(acc * 100) + "%" : "—"}</text></svg>`;
+  el("kt-ring").innerHTML = `<svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="${r}" fill="none" stroke="var(--lift)" stroke-width="8"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="#6a4cf5" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(acc * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" fill="#fff" font-size="16" font-weight="600" text-anchor="middle">${kt.n ? Math.round(acc * 100) + "%" : "—"}</text></svg>`;
   el("kt-score").textContent = kt.n ? `${kt.correct} / ${kt.n}` : "Pending";
   el("kt-meta").textContent = `${kt.listeners_completed}/${kt.listeners_expected} listeners · ${kt.decision}`;
   const bars = el("kt-bars");
