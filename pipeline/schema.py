@@ -39,12 +39,26 @@ class Suspect(BaseModel):
     delivery: Delivery
 
 
-class Case(Draft):
+class SpokenCase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     id: str = Field(pattern=r"^c\d{2}$")
     level: Literal[1] = 1
-    lang: Literal["hi-IN"] = "hi-IN"
+    lang: str
+    sentence: Sentence
     evidence: str
     target_delivery: Delivery
     suspects: tuple[Suspect, Suspect, Suspect]
     culprit: SuspectId
     prism: dict[Delivery, Probability]
+
+
+class Case(Draft, SpokenCase):
+    lang: Literal["hi-IN"] = "hi-IN"
+
+
+class Translation(SpokenCase):
+    source_id: str = Field(pattern=r"^c0[1-8]$")
+    source_sentence: Sentence
+    title: str
+    story: Story

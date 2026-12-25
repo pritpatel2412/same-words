@@ -3,7 +3,7 @@ from math import isclose
 from unicodedata import normalize
 
 from pipeline.cases import EVIDENCE
-from pipeline.schema import EMOTIONS, SUSPECTS, Case, Delivery
+from pipeline.schema import EMOTIONS, SUSPECTS, Delivery, SpokenCase
 
 NEUTRALITY_LIMIT = 0.30
 
@@ -20,7 +20,7 @@ def emotional_max(scores: dict[Delivery, float]) -> float:
     return max(emotion_probabilities(scores)[emotion] for emotion in EMOTIONS if emotion != "neutral")
 
 
-def gate_errors(case: Case, rendered_texts: Iterable[str]) -> list[str]:
+def gate_errors(case: SpokenCase, rendered_texts: Iterable[str]) -> list[str]:
     errors = []
     if emotional_max(case.prism) > NEUTRALITY_LIMIT:
         errors.append("G1: text implies an emotion above 0.30")

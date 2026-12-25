@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from api.game import Guess, available_cases, public_case, record_guess
+from api.game import Guess, available_cases, playable, public_case, record_guess
 from pipeline.package_game import package
 
 
@@ -60,6 +60,15 @@ def test_unapproved_cases_require_explicit_local_review(
     assert not available_cases(catalogue)
     monkeypatch.setenv("SAME_WORDS_REVIEW", "1")
     assert available_cases(catalogue) == [entry]
+
+
+def test_playable_requires_all_three_local_files(tmp_path: Path, entry: dict) -> None:
+    assert not playable(entry, tmp_path)
+    for clip in entry["audio"].values():
+        (tmp_path / clip["file"]).write_bytes(b"fixture")
+    assert playable(entry, tmp_path)
+    del entry["audio"]["B"]
+    assert not playable(entry, tmp_path)
 
 
 def test_guess_requires_all_three_labels() -> None:

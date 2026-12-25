@@ -49,5 +49,5 @@ SCENES = {
 
 def scene_for(case: dict) -> Scene:
     return SCENES.get(
-        normalize("NFC", case["sentence"]), Scene(-1, case["title"], case["story"])
+        normalize("NFC", case.get("source_sentence", case["sentence"])), Scene(-1, case["title"], case["story"])
     )

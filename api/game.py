@@ -45,9 +45,17 @@ def available_cases(catalogue: Path = CATALOGUE) -> list[dict]:
     return [entry for entry in payload["cases"] if entry["approved"] or review]
 
 
+def playable(entry: dict, folder: Path) -> bool:
+    audio = entry.get("audio", {})
+    return set(audio) == set(SUSPECTS) and all(
+        re.fullmatch(r"[a-f\d]{32}\.wav", clip.get("file", "")) and (folder / clip["file"]).is_file()
+        for clip in audio.values()
+    )
+
+
 def find_case(case_id: str) -> dict:
     for entry in available_cases():
-        if entry["case"]["id"] == case_id:
+        if entry["case"]["id"] == case_id and playable(entry, AUDIO):
             return entry
     raise HTTPException(404, "Case not available.")
 
@@ -116,16 +124,19 @@ def record_guess(database: Path, guess: Guess, entry: dict) -> dict:
 
 @router.get("/", include_in_schema=False)
 def game_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "game.html")
+    return FileResponse(ROOT / "web" / "game.html", headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/api/cases")
 def list_cases() -> list[dict]:
     result = []
     for entry in available_cases():
+        if not playable(entry, AUDIO):
+            continue
         case = entry["case"]
         scene = scene_for(case)
-        result.append({"id": case["id"], "title": scene.title, "scene": scene.tile})
+        result.append({"id": case["id"], "title": scene.title, "scene": scene.tile,
+                       "lang": case["lang"], "base": case.get("source_id", case["id"])})
     return result
 
 

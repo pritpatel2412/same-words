@@ -8,7 +8,7 @@ from pipeline.config import DATA, write_atomic
 from pipeline.paid import PaidCalls, ServiceError
 from pipeline.prepare_cases import write_json
 from pipeline.render import Renderer, RenderError, configured_renderer
-from pipeline.schema import Case, Suspect
+from pipeline.schema import Case, SpokenCase, Suspect
 from pipeline.verify import (
     STT_MODEL,
     WER_LIMIT,
@@ -21,7 +21,7 @@ AUDIO = DATA / "audio"
 CATALOGUE = DATA / "cases.json"
 
 
-def verify_clip(case: Case, suspect: Suspect, renderer: Renderer, calls: PaidCalls) -> dict:
+def verify_clip(case: SpokenCase, suspect: Suspect, renderer: Renderer, calls: PaidCalls) -> dict:
     path = renderer.render(case.sentence, suspect.delivery, suspect.speaker, case.lang)
     samples, rate = read_audio(path)
     transcript = transcribe(calls, path, case.lang)
@@ -71,7 +71,11 @@ def build() -> tuple[int, int]:
         cases.append({"case": item, "audio": audio, "approved": bool(unchanged and old.get("approved"))})
         print(f"{case.id}: three clips passed", flush=True)
     write_json("rejected.json", rejected)
-    write_json("cases.json", {"tts_model": renderer.backend.model, "stt_model": STT_MODEL, "cases": cases})
+    sources = {entry["case"]["id"]: entry["case"] for entry in cases}
+    variants = [entry for entry in previous["cases"] if entry["case"].get("source_id") in sources
+                and sources[entry["case"]["source_id"]] == old_cases[entry["case"]["source_id"]]["case"]
+                and previous.get("tts_model") == renderer.backend.model]
+    write_json("cases.json", {"tts_model": renderer.backend.model, "stt_model": STT_MODEL, "cases": cases + variants})
     return len(cases), len(drafts["cases"])
 
 

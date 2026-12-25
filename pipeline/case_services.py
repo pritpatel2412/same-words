@@ -44,14 +44,14 @@ def draft_batch(calls: PaidCalls, batch: int) -> list[Draft]:
     return DraftBatch.model_validate(calls.cached("drafts", parameters, request)).drafts
 
 
-def prism_scores(calls: PaidCalls, text: str) -> dict[Delivery, float]:
+def prism_scores(calls: PaidCalls, text: str, language: str = "Hindi") -> dict[Delivery, float]:
     parameters = {
         "model": GATE_MODEL,
         "state": text,
         "questions": {
             "emotion": {
                 "type": "choice",
-                "instructions": "Which emotion is conveyed by these Hindi words alone? Ignore any imagined speaker or delivery.",
+                "instructions": f"Which emotion is conveyed by these {language} words alone? Ignore any imagined speaker or delivery.",
                 "criteria": CRITERIA,
             }
         },

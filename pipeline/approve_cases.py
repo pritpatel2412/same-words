@@ -6,7 +6,7 @@ from pipeline.prepare_cases import write_json
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Mark reviewed Hindi cases ready for public play.")
+    parser = argparse.ArgumentParser(description="Mark reviewed cases ready for public play.")
     parser.add_argument("case_ids", nargs="+", help="Case IDs you have read and listened to.")
     args = parser.parse_args()
     if not CATALOGUE.is_file():
