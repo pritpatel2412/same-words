@@ -1,0 +1,61 @@
+import json
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from pydantic import ValidationError
+
+from api.game import Guess, available_cases, public_case, record_guess
+
+
+@pytest.fixture
+def entry() -> dict:
+    return {
+        "approved": False,
+        "case": {
+            "id": "c01", "lang": "hi-IN", "title": "एक मामला", "story": "किताब कहीं रखी थी।",
+            "sentence": "किताब मेज़ के पास थी।", "evidence": "गवाह ने गुस्सा सुना।", "culprit": "B",
+            "target_delivery": "angry",
+            "prism": {"neutral": 0.9},
+            "suspects": [
+                {"id": "A", "speaker": "a_test", "delivery": "neutral"},
+                {"id": "B", "speaker": "b_test", "delivery": "angry"},
+                {"id": "C", "speaker": "c_test", "delivery": "happy"},
+            ],
+        },
+        "audio": {suspect: {"file": f"{index:032x}.wav", "features": {}} for index, suspect in enumerate("ABC")},
+    }
+
+
+def test_public_case_omits_reveal_and_renderer_fields(entry: dict) -> None:
+    response = public_case(entry)
+    assert set(response) == {"id", "lang", "title", "story", "sentence", "evidence", "options", "suspects"}
+    assert all(set(suspect) == {"id", "audio_url"} for suspect in response["suspects"])
+    for hidden in ("culprit", "target_delivery", "prism", "features", "a_test"):
+        assert hidden not in json.dumps(response)
+
+
+def test_unapproved_cases_require_explicit_local_review(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, entry: dict
+) -> None:
+    catalogue = tmp_path / "cases.json"
+    catalogue.write_text(json.dumps({"cases": [entry]}), encoding="utf-8")
+    monkeypatch.delenv("SAME_WORDS_REVIEW", raising=False)
+    assert not available_cases(catalogue)
+    monkeypatch.setenv("SAME_WORDS_REVIEW", "1")
+    assert available_cases(catalogue) == [entry]
+
+
+def test_guess_requires_all_three_labels() -> None:
+    with pytest.raises(ValidationError):
+        Guess(session=uuid4(), case_id="c01", suspect="A", perceived={"A": "neutral"})
+
+
+def test_first_guess_is_preserved_even_on_retry(tmp_path: Path, entry: dict) -> None:
+    db = tmp_path / "guesses.db"
+    guess = Guess(session=uuid4(), case_id="c01", suspect="A", perceived={"A": "neutral", "B": "angry", "C": "happy"})
+    result = record_guess(db, guess, entry)
+    assert result["culprit"] == "B"
+    assert not result["correct"]
+    corrected = guess.model_copy(update={"suspect": "B"})
+    assert record_guess(db, corrected, entry) == result

@@ -1,0 +1,135 @@
+import json
+import os
+import re
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from pipeline.config import DATA, ROOT
+from pipeline.schema import EMOTIONS, SUSPECTS, Delivery, SuspectId
+
+router = APIRouter()
+CATALOGUE = DATA / "cases.json"
+AUDIO = DATA / "audio"
+GUESSES = DATA / "guesses.db"
+
+
+class Guess(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    session: UUID
+    case_id: str = Field(pattern=r"^c\d{2}$")
+    suspect: SuspectId
+    perceived: dict[SuspectId, Delivery]
+
+    @field_validator("perceived")
+    @classmethod
+    def require_all_suspects(cls, value: dict[SuspectId, Delivery]) -> dict[SuspectId, Delivery]:
+        if set(value) != set(SUSPECTS):
+            raise ValueError("Tag all three voices before accusing a suspect.")
+        return value
+
+
+def available_cases(catalogue: Path = CATALOGUE) -> list[dict]:
+    if not catalogue.is_file():
+        return []
+    review = os.environ.get("SAME_WORDS_REVIEW") == "1"
+    payload = json.loads(catalogue.read_bytes())
+    return [entry for entry in payload["cases"] if entry["approved"] or review]
+
+
+def find_case(case_id: str) -> dict:
+    for entry in available_cases():
+        if entry["case"]["id"] == case_id:
+            return entry
+    raise HTTPException(404, "Case not available.")
+
+
+def public_case(entry: dict) -> dict:
+    case = entry["case"]
+    return {
+        "id": case["id"],
+        "lang": case["lang"],
+        "title": case["title"],
+        "story": case["story"],
+        "sentence": case["sentence"],
+        "evidence": case["evidence"],
+        "options": list(EMOTIONS),
+        "suspects": [
+            {"id": suspect, "audio_url": f"/api/voice/{entry['audio'][suspect]['file']}"}
+            for suspect in SUSPECTS
+        ],
+    }
+
+
+def record_guess(database: Path, guess: Guess, entry: dict) -> dict:
+    case = entry["case"]
+    labels = json.dumps(guess.perceived, sort_keys=True)
+    session = str(guess.session)
+    database.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(database, timeout=10)) as connection, connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS game_guesses (
+                session TEXT NOT NULL, case_id TEXT NOT NULL, accused TEXT NOT NULL,
+                perceived TEXT NOT NULL, correct INTEGER NOT NULL, culprit TEXT NOT NULL,
+                intended TEXT NOT NULL, speakers TEXT NOT NULL, language TEXT NOT NULL,
+                recorded_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (session, case_id)
+            )
+        """)
+        intended = {suspect["id"]: suspect["delivery"] for suspect in case["suspects"]}
+        speakers = {suspect["id"]: suspect["speaker"] for suspect in case["suspects"]}
+        connection.execute("""
+            INSERT INTO game_guesses (session, case_id, accused, perceived, correct, culprit, intended, speakers, language)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (session, case_id) DO NOTHING
+        """, (session, case["id"], guess.suspect, labels, guess.suspect == case["culprit"], case["culprit"],
+              json.dumps(intended), json.dumps(speakers), case["lang"]))
+        accused, saved_labels, correct, culprit, saved_intended = connection.execute(
+            "SELECT accused, perceived, correct, culprit, intended FROM game_guesses WHERE session = ? AND case_id = ?",
+            (session, case["id"]),
+        ).fetchone()
+    return {
+        "culprit": culprit,
+        "accused": accused,
+        "correct": bool(correct),
+        "intended": json.loads(saved_intended),
+        "perceived": json.loads(saved_labels),
+    }
+
+
+@router.get("/", include_in_schema=False)
+def game_page() -> FileResponse:
+    return FileResponse(ROOT / "web" / "game.html")
+
+
+@router.get("/api/cases")
+def list_cases() -> list[dict[str, str]]:
+    return [{"id": entry["case"]["id"], "title": entry["case"]["title"]} for entry in available_cases()]
+
+
+@router.get("/api/cases/{case_id}")
+def case_detail(case_id: str) -> dict:
+    return public_case(find_case(case_id))
+
+
+@router.get("/api/voice/{name}")
+def game_audio(name: str) -> FileResponse:
+    if not re.fullmatch(r"[a-f\d]{32}\.wav", name):
+        raise HTTPException(404, "Voice clip not available.")
+    if any(audio["file"] == name for entry in available_cases() for audio in entry["audio"].values()):
+        path = AUDIO / name
+        if path.is_file():
+            return FileResponse(path, media_type="audio/wav", filename="voice.wav")
+    raise HTTPException(404, "Voice clip not available.")
+
+
+@router.post("/api/guess")
+def guess(payload: Guess) -> dict:
+    state = Path(os.environ.get("SAME_WORDS_STATE_DIR", DATA))
+    database = state / ("review.db" if os.environ.get("SAME_WORDS_REVIEW") == "1" else GUESSES.name)
+    return record_guess(database, payload, find_case(payload.case_id))

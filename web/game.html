@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAME WORDS · वही शब्द</title>
+  <link rel="stylesheet" href="/assets/killtest.css">
+  <link rel="stylesheet" href="/assets/game.css">
+  <script src="/assets/game.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="wordmark" lang="en">SAME WORDS</span>
+    <label id="case-menu" hidden>मामला <select id="case-select" aria-label="मामला चुनें"></select></label>
+  </header>
+  <main>
+    <section aria-labelledby="game-heading">
+      <h1 id="game-heading">वही शब्द।</h1>
+      <p class="intro">तीन आवाज़ें, एक ही बयान। सुनिए और पहचानिए कि चीज़ किसने हटाई।</p>
+    </section>
+    <div id="case" class="case-layout" hidden>
+      <section class="story" aria-labelledby="case-title">
+        <h2 id="case-title"></h2>
+        <p id="case-story"></p>
+        <blockquote id="sentence"></blockquote>
+        <h3>गवाह का सुराग</h3>
+        <p id="evidence"></p>
+      </section>
+      <form id="guess-form">
+        <section id="voices" class="voice-stack" aria-label="संदिग्धों की आवाज़ें"></section>
+        <fieldset id="accusation">
+          <legend>आप किसे ज़िम्मेदार मानते हैं?</legend>
+          <div id="suspect-options" class="options"></div>
+        </fieldset>
+        <button class="primary" id="accuse" disabled>फ़ैसला दर्ज करें</button>
+        <p id="consent">आवाज़ें AI से बनी हैं। आपके गुमनाम जवाब शोध के लिए सहेजे जाते हैं।</p>
+      </form>
+    </div>
+    <section id="reveal" class="reveal" hidden aria-labelledby="reveal-title">
+      <h2 id="reveal-title" tabindex="-1"></h2>
+      <p id="reveal-detail"></p>
+      <ul id="reveal-labels"></ul>
+      <button class="primary" id="next-case" type="button">अगला मामला</button>
+    </section>
+    <p id="game-status" class="status" role="status">मामले तैयार हो रहे हैं…</p>
+  </main>
+</body>
+</html>
