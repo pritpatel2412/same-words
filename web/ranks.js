@@ -1,3 +1,5 @@
+import { cachedFetch, clearCache, prefetchTabs } from "./select.js?v=14";
+prefetchTabs();
 const el = id => document.getElementById(id);
 const session = sessionStorage.getItem("same-words-session") ?? crypto.randomUUID();
 sessionStorage.setItem("same-words-session", session);
@@ -111,11 +113,7 @@ function renderRows(entries) {
   box.replaceChildren(head, ...rows);
 }
 
-async function load() {
-  const params = new URLSearchParams({ sort, min_rounds: String(minRounds), me: session });
-  const res = await fetch("/api/leaderboard?" + params, { cache: "no-store" });
-  if (!res.ok) return;
-  const data = await res.json();
+function paint(data) {
   el("board-meta").textContent = `${data.ranked_players} ranked · ${data.total_players} total · first guesses only`;
   if (data.your_handle) {
     el("you-handle").textContent = data.your_handle;
@@ -126,6 +124,14 @@ async function load() {
     : (minRounds > 1 ? `Play ${minRounds}+ rounds to rank` : "Solve 1 round to rank");
   renderPodium(data.entries);
   renderRows(data.entries);
+}
+
+async function load(force = false) {
+  const params = new URLSearchParams({ sort, min_rounds: String(minRounds), me: session });
+  const url = "/api/leaderboard?" + params;
+  try {
+    await cachedFetch(url, { ttlMs: force ? 0 : 20000, onData: data => paint(data) });
+  } catch { /* keep previous frame */ }
 }
 
 el("sort-tabs").querySelectorAll("button").forEach(btn => {
@@ -150,7 +156,10 @@ el("reroll").onclick = async () => {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ session }),
     });
-    if (res.ok) await load();
+    if (res.ok) {
+      clearCache("/api/leaderboard");
+      await load(true);
+    }
   } finally {
     btn.disabled = false;
   }

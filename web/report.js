@@ -1,8 +1,12 @@
 import { languages } from "./locale.js?v=10";
+import { cachedFetch, enhanceSelect, prefetchTabs } from "./select.js?v=14";
 
 const el = id => document.getElementById(id);
 const voice = el("voice");
 const language = el("language");
+enhanceSelect(language);
+enhanceSelect(voice);
+prefetchTabs();
 const pct = n => (100 * n).toFixed(1) + "%";
 const interval = m => m.interval ? m.interval.map(pct).join(" – ") : "—";
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -148,13 +152,14 @@ async function load() {
   const params = new URLSearchParams();
   if (voice.value) params.set("speaker", voice.value);
   if (language.value) params.set("language", language.value);
+  const url = params.toString() ? "/api/report?" + params : "/api/report";
   try {
-    const response = await fetch("/api/report?" + params, { cache: "no-store" });
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    if (latest === request) render(data);
+    await cachedFetch(url, {
+      ttlMs: 20000,
+      onData: data => { if (latest === request) render(data); },
+    });
   } catch {
-    if (latest !== request) return;
+    if (latest !== request || currentReport) return;
     el("sample").textContent = "Could not load results. Refresh to retry.";
     el("report").hidden = true;
   }

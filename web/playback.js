@@ -1,5 +1,21 @@
 const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
 const stamp = seconds => "0:" + String(Math.ceil(seconds)).padStart(2, "0");
+// Share one AudioContext and cache decoded clips for zero-wait replays and case switches.
+let sharedCtx;
+const clipCache = new Map();
+const MAX_CACHE = 36;
+function getAudioCtx() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  return (sharedCtx ??= new Ctx());
+}
+function rememberClip(url, entry) {
+  if (clipCache.size >= MAX_CACHE) {
+    const oldest = clipCache.keys().next().value;
+    URL.revokeObjectURL(clipCache.get(oldest).blobUrl);
+    clipCache.delete(oldest);
+  }
+  clipCache.set(url, entry);
+}
 
 // Take peak levels directly from the recording, sampling each bar's own time window.
 export function envelope(signal, count) {
@@ -56,12 +72,17 @@ function waveform(canvas, audio) {
   const events = ["play", "pause", "seeked", "timeupdate"];
   events.forEach(event => audio.addEventListener(event, draw, {signal: controller.signal}));
   return {
-    async load(bytes) {
-      const decoder = new OfflineAudioContext(1, 1, 44100);
-      const buffer = await decoder.decodeAudioData(bytes);
+    setSignal(decoded) {
       if (controller.signal.aborted) return;
+      signal = decoded;
+      resize();
+    },
+    async load(bytes) {
+      const buffer = await getAudioCtx().decodeAudioData(bytes);
+      if (controller.signal.aborted) return null;
       signal = buffer.getChannelData(0);
       resize();
+      return signal;
     },
     destroy() {
       controller.abort();
@@ -137,24 +158,34 @@ export function playerGroup(all, onHeard, onError) {
       stop();
       if (!playing) start(audio);
     };
-    // Fetch once. A failed decoder must never block native audio playback.
-    button.disabled = all.disabled = true;
-    fetch(audio_url, {signal: lifetime.signal}).then(async response => {
-      if (!response.ok) throw new Error();
-      const blob = await response.blob();
-      if (lifetime.signal.aborted) return;
-      audio.src = URL.createObjectURL(blob);
-      blob.arrayBuffer().then(bytes => wave.load(bytes)).catch(() => { range.style.opacity = 1; });
-    }).catch(() => {
-      if (!lifetime.signal.aborted) audio.src = audio_url;
-    }).finally(() => {
-      if (lifetime.signal.aborted) return;
-      button.disabled = false;
-      all.disabled = tracks.some(track => !track.src);
-    });
+    // Cache decoded WAVs in memory so replays and revisited cases play in 0 ms.
+    const cached = clipCache.get(audio_url);
+    if (cached) {
+      audio.src = cached.blobUrl;
+      if (cached.signal) wave.setSignal(cached.signal);
+    } else {
+      button.disabled = all.disabled = true;
+      fetch(audio_url, {signal: lifetime.signal}).then(async response => {
+        if (!response.ok) throw new Error();
+        const blob = await response.blob();
+        if (lifetime.signal.aborted) return;
+        const blobUrl = URL.createObjectURL(blob);
+        audio.src = blobUrl;
+        const entry = { blobUrl, signal: null };
+        rememberClip(audio_url, entry);
+        blob.arrayBuffer().then(bytes => wave.load(bytes)).then(sig => {
+          if (sig) entry.signal = sig;
+        }).catch(() => { range.style.opacity = 1; });
+      }).catch(() => {
+        if (!lifetime.signal.aborted) audio.src = audio_url;
+      }).finally(() => {
+        if (lifetime.signal.aborted) return;
+        button.disabled = false;
+        all.disabled = tracks.some(track => !track.src);
+      });
+    }
     lifetime.signal.addEventListener("abort", () => {
       wave.destroy();
-      if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
       audio.removeAttribute("src");
       audio.load();
     });

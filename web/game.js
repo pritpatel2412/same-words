@@ -1,8 +1,9 @@
 import "./motion.js";
 import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=10";
 import { caseList, initialCase, wireScore } from "./challenge.js?v=language-wars";
-import { playerGroup } from "./playback.js?v=7";
+import { playerGroup } from "./playback.js?v=12";
 import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=10";
+import { cachedFetch, clearCache, enhanceSelect, prefetchTabs } from "./select.js?v=14";
 
 const byId = id => document.getElementById(id);
 const form = byId("guess-form");
@@ -17,12 +18,32 @@ let inventory, cases, data, player, tags, heard, pending = false;
 let variants = [];
 let currentBase;
 const switcher = byId("language");
+const caseCache = new Map();
 setupLocale();
+const interfaceMenu = enhanceSelect(byId("interface"));
+prefetchTabs();
 
 async function api(path, init) {
   const response = await fetch("/api/" + path, init);
   if (!response.ok) throw new Error();
   return response.json();
+}
+async function fetchInventory() {
+  return cachedFetch("/api/cases", { ttlMs: 300000 });
+}
+async function fetchCase(caseId) {
+  if (caseCache.has(caseId)) return caseCache.get(caseId);
+  const payload = await cachedFetch("/api/cases/" + caseId, { ttlMs: 300000 });
+  caseCache.set(caseId, payload);
+  return payload;
+}
+function prefetchNext() {
+  if (!cases?.length || !data) return;
+  const idx = cases.findIndex(item => item.id === data.id);
+  const next = [...cases.slice(idx + 1), ...cases.slice(0, Math.max(idx, 0))].find(item => !results[item.id]);
+  if (!next || caseCache.has(next.id)) return;
+  const run = () => fetchCase(next.id).then(c => c.suspects.forEach(s => fetch(s.audio_url))).catch(() => {});
+  (window.requestIdleCallback || (fn => setTimeout(fn, 600)))(run);
 }
 function message(text) {
   byId("error").textContent = text;
@@ -39,7 +60,7 @@ function guide() {
     : ready ? t(chosen + " चुना · तैयार", "Pick " + chosen + " · ready", chosen + " પસંદ · તૈયાર")
     : count === 3 ? t("3/3 भाव · तस्वीर चुनें", "3/3 tagged · pick portrait", "૩/૩ ભાવ · ફોટો પસંદ કરો")
     : count ? `${count}/3 ` + t("भाव चुने", "tagged", "ભાવ")
-    : t("सुनें → भाव चुनें → चुनें", "Listen → tag → accuse", "સાંભળો → ભાવ → પસંદ કરો");
+    : t("सुनें → भाव चुनें → फ़ैसला", "Listen → tag → accuse", "સાંભળો → ભાવ → નિર્ણય");
 }
 function lock(locked) {
   for (const el of voices.querySelectorAll(".mood-chip, input[type=radio]")) el.disabled = locked;
@@ -106,6 +127,7 @@ function display() {
   const number = (cases.findIndex(item => item.id === data.id) + 1) || (cases.findIndex(item => item.base === currentBase) + 1);
   variants = inventory.filter(item => item.base === currentBase);
   byId("interface").disabled = false;
+  interfaceMenu?.sync();
   sceneText(data, number, cases.length, variants);
   sessionStorage.setItem("current-case", data.id);
   byId("segments").replaceChildren(...cases.map(item => {
@@ -131,14 +153,16 @@ async function openCase(id) {
   message("");
   byId("load").hidden = false;
   try {
-    inventory ??= await api("cases");
+    inventory ??= await fetchInventory();
     cases = caseList(inventory);
     if (!cases.length) {
       inventory = null;
       throw new Error("empty");
     }
-    data = await api("cases/" + initialCase(cases, inventory, id, results));
+    const targetId = initialCase(cases, inventory, id, results);
+    data = await fetchCase(targetId);
     display();
+    prefetchNext();
     if (previous) {
       byId("case-title").focus({preventScroll: true});
       window.scrollTo(0, 0);
@@ -189,6 +213,7 @@ form.onsubmit = async event => {
     switcher.disabled = button.disabled = pending = picker.disabled = false;
   }
   sessionStorage.setItem("same-words-results", JSON.stringify(results));
+  clearCache("/api/report", "/api/leaderboard");
   tags = results[data.id].perceived;
   form.elements.suspect.value = results[data.id].accused;
   data.suspects.forEach(({id}, i) => syncChips(voices.children[i].querySelector(".inline-tags"), id));
@@ -210,11 +235,12 @@ byId("interface").onchange = event => {
   if (!pending) switchLanguage(event.target.value, inventory, currentBase);
 };
 openCase();
-fetch("/api/leaderboard?me=" + session, { cache: "no-store" })
-  .then(r => r.ok ? r.json() : null)
-  .then(board => {
+cachedFetch("/api/leaderboard?me=" + session, {
+  ttlMs: 30000,
+  onData(board) {
     const chip = byId("chip-handle");
     if (!board?.your_handle || !chip) return;
     chip.textContent = board.your_handle + (board.you ? ` · #${board.you.rank}` : "");
     chip.hidden = false;
-  }).catch(() => {});
+  },
+}).catch(() => {});

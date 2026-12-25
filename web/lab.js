@@ -1,3 +1,5 @@
+import { cachedFetch, prefetchTabs } from "./select.js?v=14";
+prefetchTabs();
 const el = id => document.getElementById(id);
 const pct = v => (v * 100).toFixed(1) + "%";
 const MOODS = ["neutral", "happy", "sad", "afraid", "angry"];
@@ -165,13 +167,13 @@ function renderAcoustics(pipeline) {
       return row;
     }));
   }
-  METRICS.forEach(([, label], idx) => {
+  tabs.replaceChildren(...METRICS.map(([, label], idx) => {
     const btn = node("button", "", label);
     btn.type = "button";
     btn.setAttribute("role", "tab");
     btn.onclick = () => show(idx);
-    tabs.append(btn);
-  });
+    return btn;
+  }));
   show(0);
 }
 
@@ -215,14 +217,23 @@ function renderChance(lab, report) {
   }));
 }
 
-Promise.all([
-  fetch("/api/lab", { cache: "no-store" }).then(r => r.json()),
-  fetch("/api/report", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
-]).then(([lab, report]) => {
-  renderHero(lab);
-  renderStages(lab);
-  renderCalibration(lab.calibration);
-  renderAcoustics(lab.pipeline);
-  renderKilltest(lab.killtest);
-  renderChance(lab, report);
-});
+let latestLab = null, latestReport = null;
+cachedFetch("/api/lab", {
+  ttlMs: 300000,
+  onData: data => {
+    latestLab = data;
+    renderHero(data);
+    renderStages(data);
+    renderCalibration(data.calibration);
+    renderAcoustics(data.pipeline);
+    renderKilltest(data.killtest);
+    renderChance(data, latestReport);
+  },
+}).catch(() => {});
+cachedFetch("/api/report", {
+  ttlMs: 20000,
+  onData: data => {
+    latestReport = data;
+    if (latestLab) renderChance(latestLab, data);
+  },
+}).catch(() => {});
