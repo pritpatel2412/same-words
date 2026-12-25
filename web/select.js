@@ -110,7 +110,7 @@ document.addEventListener("pointerdown", e => {
 const prefetched = new Set();
 const CACHE_PREFIX = "sw-swr:";
 
-export function readCache(url) {
+function readCache(url) {
   try {
     const raw = sessionStorage.getItem(CACHE_PREFIX + url);
     if (!raw) return null;

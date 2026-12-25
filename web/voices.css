@@ -71,8 +71,7 @@
 .choice svg { width: 15px; height: 15px; transform: scale(0); transition: transform .25s var(--ease); }
 :checked ~ .choice { background: var(--ink); color: var(--canvas); }
 :checked ~ .choice svg { transform: scale(1); }
-.track, .tag { display: flex; gap: 12px; align-items: center; margin-inline: var(--pad); }
-.track { margin-block: 8px 15px; }
+.track { display: flex; gap: 12px; align-items: center; margin-inline: var(--pad); margin-block: 8px 15px; }
 .play {
   display: grid;
   place-items: center;
@@ -94,21 +93,6 @@
 .wave input { margin: 0; opacity: 0; cursor: pointer; }
 .wave:has(:focus-visible) { box-shadow: 0 0 0 2px rgb(0 153 255 / 72%); border-radius: 6px; }
 time { font-size: 13px; font-variant-numeric: tabular-nums; }
-.tag {
-  width: calc(100% - 2 * var(--pad));
-  min-height: 44px;
-  border-radius: 100px;
-  background: var(--lift);
-  padding: 8px 16px;
-  font-size: 15px;
-  gap: 9px;
-}
-.tag svg:last-child { margin-left: auto; width: 16px; }
-.tag:not(:disabled):hover { background: var(--line); }
-.tag.filled { font-weight: 500; }
-.tag.filled svg:first-child { animation: pop .35s var(--ease); }
-@keyframes pop { from { transform: scale(.4) rotate(-30deg); } }
-.tag:disabled svg:last-child { display: none; }
 .decision { margin-top: 24px; gap: 14px; }
 .direction { gap: 14px; }
 .steps { display: flex; gap: 4px; }
@@ -138,7 +122,6 @@ time { font-size: 13px; font-variant-numeric: tabular-nums; }
   .identity b { font-size: 28px; }
   .choice { right: 9px; top: 10px; width: 20px; height: 20px; }
   .track { margin-block: 12px 0; gap: 10px; }
-  .tag { margin-bottom: 12px; font-size: 14px; padding-inline: 12px; }
   .decision { flex-wrap: wrap; margin-top: 20px; }
   .direction { font-size: 14px; gap: 10px; }
 }
@@ -147,6 +130,5 @@ time { font-size: 13px; font-variant-numeric: tabular-nums; }
   #accuse { width: 100%; }
   .direction { width: 100%; justify-content: center; }
   .track { gap: 8px; }
-  .tag { gap: 6px; }
   time { font-size: 12px; }
 }

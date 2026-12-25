@@ -44,12 +44,10 @@ html:lang(en) h1 { letter-spacing: -.05em; line-height: 1.04; }
 html:lang(en) .clue { text-wrap: pretty; font-size: 15px; }
 html:lang(en) #case-story { font-size: 16px; }
 html:lang(en) .identity-label { font-size: 13px; }
-html:lang(en) .tag { font-size: 14px; }
 html:lang(en) h2 { letter-spacing: -.03em; }
 #sentence { overflow-wrap: anywhere; }
 #language:disabled svg:last-child { display: none; }
 html:lang(gu) h1 { line-height: 1.25; }
-html:lang(gu) .tag { font-size: 14px; }
 @media (min-width: 810px) {
   .statement { margin-top: 18px; }
   .statement > div { min-width: 0; }
@@ -63,7 +61,6 @@ html:lang(gu) .tag { font-size: 14px; }
   #sentence { grid-column: 1 / -1; }
   #listen-all { grid-column: 2; grid-row: 1; }
   html:lang(en) #case-story, html:lang(en) .clue { font-size: 14px; }
-  html:lang(en) .tag { font-size: 13px; }
 }
 @media (max-width: 540px) {
   .brand { font-size: 17px; gap: 4px; }

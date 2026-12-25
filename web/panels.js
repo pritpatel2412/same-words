@@ -118,17 +118,6 @@ export function faceIcon(value) {
   svg.setAttribute("viewBox", "0 0 24 24");
   return svg;
 }
-export function tagVoice(id, options, selected, choose) {
-  const list = node("div", "options");
-  for (const value of options) {
-    const choice = action(labels[value], "emotion", () => choose(value));
-    choice.setAttribute("aria-pressed", selected === value);
-    choice.prepend(faceIcon(value));
-    if (selected === value) choice.append(icon("check"));
-    list.append(choice);
-  }
-  show("tag-panel", t("आवाज़ " + id + " में क्या सुना?", "How did " + id + " sound?", id + " ના અવાજમાં શું સંભળાયું?"), list);
-}
 
 export function verdict(data, result, next, player, onForeign) {
   const hero = node("div", "spotlight");
