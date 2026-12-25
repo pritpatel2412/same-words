@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="/assets/voices.css?v=2">
   <link rel="stylesheet" href="/assets/dialogs.css?v=2">
   <link rel="stylesheet" href="/assets/languages.css?v=4">
-  <script src="/assets/game.js?v=4" type="module"></script>
+  <link rel="stylesheet" href="/assets/share.css">
+  <script src="/assets/game.js?v=5" type="module"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -64,6 +65,7 @@
   <main class="wrap">
     <div id="load" role="status">मामला खुल रहा है…</div>
     <button id="retry" class="pill" hidden>फिर कोशिश करें</button>
+    <div id="invitation" class="invitation" hidden><span></span><a href="/"></a></div>
     <div id="round" hidden>
       <article class="scene" aria-labelledby="case-title">
         <div class="backdrop" aria-hidden="true"><div class="art" id="art"></div><div id="dust"></div></div>
@@ -71,6 +73,7 @@
           <div class="case-count">
             <svg aria-hidden="true"><use href="#i-file"/></svg>
             <span id="counter"></span><span id="segments" aria-hidden="true"></span>
+            <button id="score" type="button" aria-haspopup="dialog">स्कोर</button>
           </div>
           <h1 id="case-title" tabindex="-1"></h1>
           <p id="case-story"></p>
@@ -110,6 +113,7 @@
     </div>
     <p id="error" role="alert"></p>
   </main>
+  <footer class="wrap"><a id="report" href="/report">सुनने की रिपोर्ट</a></footer>
   <template id="voice-card">
     <article class="voice">
       <label class="identity">

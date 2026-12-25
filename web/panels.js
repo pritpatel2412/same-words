@@ -1,4 +1,4 @@
-import { english, gujarati, languages, t, title, voiceName } from "./locale.js?v=4";
+import { english, gujarati, languages, t, title, voiceName } from "./locale.js?v=5";
 
 const panel = document.getElementById("panel");
 const body = document.getElementById("panel-body");
@@ -13,7 +13,7 @@ export const labels = gujarati ? {
   neutral: "सहज", happy: "खुशी", sad: "उदासी", afraid: "डर", angry: "गुस्सा"
 };
 
-function node(tag, cls, text) {
+export function node(tag, cls, text) {
   const el = document.createElement(tag);
   el.className = cls;
   if (text) el.textContent = text;
@@ -29,7 +29,7 @@ function action(text, cls, click) {
   button.onclick = () => { close(); click?.(); };
   return button;
 }
-function show(type, title, ...children) {
+export function show(type, title, ...children) {
   const heading = node("h2", "", title);
   heading.id = "panel-title";
   heading.tabIndex = -1;
@@ -72,7 +72,7 @@ export function gallery(cases, current, results, choose) {
     const card = action("", "case-tile", () => { if (item.id !== current) choose(item.id); });
     const art = node("span", "art");
     setArt(art, item.scene);
-    card.append(art, node("span", "tile-title", title(item)));
+    card.append(art, node("span", "tile-title", title(item) + (document.getElementById("invitation").hidden ? "" : " · " + voiceName(item.lang))));
     if (results[item.id]) card.append(icon("check"));
     if (item.id === current) card.setAttribute("aria-current", "true");
     card.style.setProperty("--delay", index * .035 + "s");
@@ -145,8 +145,12 @@ export function verdict(data, result, next) {
     actual.textContent = labels[result.intended[id]];
     if (result.intended[id] === result.perceived[id]) actual.append(icon("check"));
   }
-  const advance = action(next ? t("अगला मामला", "Next case", "આગલો કેસ") : t("सभी मामले देखें", "All cases", "બધા કેસ"), "pill primary", next ||
-    (() => document.getElementById("cases").click()));
+  const scores = () => document.getElementById("score").click();
+  const advance = action(next ? t("अगला मामला", "Next case", "આગલો કેસ") :
+    t("स्कोर देखें और साझा करें", "See & share score", "સ્કોર જુઓ અને શેર કરો"), "pill primary", next || scores);
   advance.append(icon("arrow"));
-  show("reveal", result.correct ? t("सही पहचाना!", "Case solved!", "સાચી પસંદગી!") : t("इस बार चूक गए", "Not this time", "આ વખતે ચૂક્યા"), hero, summary, table, advance);
+  const extra = action(next ? t("स्कोर साझा करें", "Share score", "સ્કોર શેર કરો") :
+    t("सभी मामले देखें", "All cases", "બધા કેસ"), "pill score-cta",
+    next ? scores : () => document.getElementById("cases").click());
+  show("reveal", result.correct ? t("सही पहचाना!", "Case solved!", "સાચી પસંદગી!") : t("इस बार चूक गए", "Not this time", "આ વખતે ચૂક્યા"), hero, summary, table, advance, extra);
 }

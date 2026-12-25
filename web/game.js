@@ -1,7 +1,8 @@
 import "./motion.js";
-import { gujarati, sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=4";
+import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=5";
+import { caseList, initialCase, wireScore } from "./challenge.js";
 import { playerGroup } from "./playback.js?v=4";
-import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=4";
+import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=5";
 
 const byId = id => document.getElementById(id);
 const form = byId("guess-form");
@@ -86,20 +87,21 @@ function display() {
   heard = new Set();
   player = playerGroup(byId("listen-all"), id => { heard.add(id); message(""); }, message);
   currentBase = inventory.find(item => item.id === data.id).base;
-  const number = cases.findIndex(item => item.base === currentBase) + 1;
+  const number = (cases.findIndex(item => item.id === data.id) + 1) || (cases.findIndex(item => item.base === currentBase) + 1);
   variants = inventory.filter(item => item.base === currentBase);
   byId("interface").disabled = false;
   sceneText(data, number, cases.length, variants);
   sessionStorage.setItem("current-case", data.id);
   byId("segments").replaceChildren(...cases.map(item => {
     const bar = document.createElement("i");
-    bar.className = item.base === currentBase ? "current" : results[item.id] ? "done" : "";
+    bar.className = cases[number - 1].id === item.id ? "current" : results[item.id] ? "done" : "";
     return bar;
   }));
   setArt(byId("art"), data.scene);
   voices.replaceChildren(...data.suspects.map(voiceCard));
   lock(Boolean(result));
   guide();
+  wireScore(session, results, player, inventory);
   round.hidden = false;
   byId("load").hidden = true;
   picker.disabled = false;
@@ -114,14 +116,12 @@ async function openCase(id) {
   byId("load").hidden = false;
   try {
     inventory ??= await api("cases");
-    cases = inventory.filter(item => item.lang === (gujarati ? "gu-IN" : "hi-IN")).sort((a, b) => a.base.localeCompare(b.base));
+    cases = caseList(inventory);
     if (!cases.length) {
       inventory = null;
       throw new Error("empty");
     }
-    const choice = id || sessionStorage.getItem("current-case");
-    const pool = id || sessionStorage.getItem("foreign-ear") === choice ? inventory : cases;
-    data = await api("cases/" + (pool.find(item => item.id === choice) || cases[0]).id);
+    data = await api("cases/" + initialCase(cases, inventory, id, results));
     display();
     if (previous) {
       byId("case-title").focus({preventScroll: true});
@@ -136,7 +136,8 @@ async function openCase(id) {
 }
 function reveal() {
   player.stop();
-  const index = cases.findIndex(item => item.base === currentBase);
+  wireScore(session, results, player, inventory);
+  const index = cases.findIndex(item => item.id === data.id || (!switcher.hidden && item.base === currentBase));
   const next = [...cases.slice(index + 1), ...cases.slice(0, index)].find(item => !results[item.id]);
   verdict(data, results[data.id], next && (() => openCase(next.id)));
 }
