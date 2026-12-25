@@ -26,6 +26,9 @@ DDL = (
         correct boolean NOT NULL, culprit text NOT NULL, intended text NOT NULL, speakers text NOT NULL,
         language text NOT NULL, recorded_at timestamptz DEFAULT now(), PRIMARY KEY(session, case_id)
     )""",
+    """CREATE TABLE IF NOT EXISTS same_words.player_handles (
+        session text PRIMARY KEY, salt integer NOT NULL DEFAULT 0
+    )""",
 )
 
 

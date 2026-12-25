@@ -167,7 +167,9 @@ def lab_with_snapshot() -> dict:
 
 @router.get("/lab", include_in_schema=False)
 def lab_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "lab.html", headers={"Cache-Control": "public, max-age=30, stale-while-revalidate=300"})
+    return FileResponse(ROOT / "web" / "lab.html", headers={
+        "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=600",
+    })
 
 
 router.add_api_route("/api/language-wars", language_wars_data)

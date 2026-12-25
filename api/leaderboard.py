@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from fastapi.responses import FileResponse
 from psycopg import Error as PsycopgError
 from pydantic import BaseModel, ConfigDict
@@ -69,10 +69,11 @@ def _best_streak(flags: list[bool]) -> int:
 
 
 _lb_cache: tuple[str, int, float, tuple[list[tuple], dict[str, int]]] | None = None
+_handles_missing_until = 0.0
 
 
 def _load_rows_and_salts() -> tuple[list[tuple], dict[str, int]]:
-    global _lb_cache
+    global _lb_cache, _handles_missing_until
     url = database.connection_url()
     path = Path(os.getenv("SAME_WORDS_STATE_DIR", DATA)) / "guesses.db"
     key, epoch, now = url or str(path), database.read_epoch(), time.monotonic()
@@ -81,11 +82,13 @@ def _load_rows_and_salts() -> tuple[list[tuple], dict[str, int]]:
     if url:
         with database.connect() as db:
             rows = db.execute(f"SELECT {FIELDS} FROM same_words.guesses ORDER BY recorded_at ASC").fetchall()
-            try:
-                salts = dict(db.execute("SELECT session, salt FROM same_words.player_handles").fetchall())
-            except PsycopgError:
-                db.rollback()
-                salts = {}
+            salts: dict[str, int] = {}
+            if now >= _handles_missing_until:
+                try:
+                    salts = dict(db.execute("SELECT session, salt FROM same_words.player_handles").fetchall())
+                except PsycopgError:
+                    db.rollback()
+                    _handles_missing_until = now + 300.0
     elif path.is_file():
         with closing(sqlite3.connect(path)) as db:
             rows = db.execute(f"SELECT {FIELDS} FROM game_guesses ORDER BY recorded_at ASC").fetchall()
@@ -195,22 +198,32 @@ def build_leaderboard(
 
 @router.get("/api/leaderboard")
 def leaderboard(
+    response: Response,
     sort: str = Query(default="score", pattern="^(score|ear|solved|streak|languages)$"),
     min_rounds: int = Query(default=1, ge=1, le=24),
     me: UUID | None = None,
 ) -> dict:
+    if me is None:
+        response.headers["Cache-Control"] = "public, max-age=15, s-maxage=30, stale-while-revalidate=120"
+        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=30, stale-while-revalidate=120"
+    else:
+        response.headers["Cache-Control"] = "private, no-store"
     rows, salts = _load_rows_and_salts()
     return build_leaderboard(rows, salts, sort=sort, min_rounds=min_rounds, me=str(me) if me else None)
 
 
 @router.post("/api/handle/reroll")
 def reroll_handle(payload: RerollRequest) -> dict:
+    global _handles_missing_until
     session = str(payload.session)
     salt = _bump_salt(session)
+    _handles_missing_until = 0.0
     database.bump_read_epoch()
     return {"handle": handle_for(session, salt)}
 
 
 @router.get("/ranks", include_in_schema=False)
 def ranks_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "ranks.html", headers={"Cache-Control": "public, max-age=30, stale-while-revalidate=300"})
+    return FileResponse(ROOT / "web" / "ranks.html", headers={
+        "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=600",
+    })

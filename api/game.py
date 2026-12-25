@@ -128,7 +128,8 @@ def verdict(saved: tuple) -> dict:
 
 @router.get("/api/cases")
 def list_cases(response: Response) -> list[dict]:
-    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    response.headers["Cache-Control"] = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600"
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=3600"
     result = []
     for entry in available_cases():
         if not playable(entry, AUDIO):
@@ -142,7 +143,8 @@ def list_cases(response: Response) -> list[dict]:
 
 @router.get("/api/cases/{case_id}")
 def case_detail(case_id: str, response: Response) -> dict:
-    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    response.headers["Cache-Control"] = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600"
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=3600"
     return public_case(find_case(case_id))
 
 
@@ -151,7 +153,10 @@ def game_audio(name: str) -> Response:
     if not re.fullmatch(r"[a-f\d]{32}\.wav", name):
         raise HTTPException(404, "Voice clip not available.")
     if any(audio["file"] == name for entry in available_cases() for audio in entry["audio"].values()):
-        headers = {"Cache-Control": "public, max-age=86400, immutable"}
+        headers = {
+            "Cache-Control": "public, max-age=86400, s-maxage=604800, immutable",
+            "Vercel-CDN-Cache-Control": "public, s-maxage=604800, immutable",
+        }
         if db.connection_url():
             return Response(db.audio_bytes(name), media_type="audio/wav", headers=headers)
         path = AUDIO / name

@@ -103,4 +103,6 @@ def report(language: str | None = Query(default=None, pattern="^[a-z]{2}-IN$"),
 
 @router.get("/report", include_in_schema=False)
 def report_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "report.html", headers={"Cache-Control": "public, max-age=30, stale-while-revalidate=300"})
+    return FileResponse(ROOT / "web" / "report.html", headers={
+        "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=600",
+    })
