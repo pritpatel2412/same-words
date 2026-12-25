@@ -9,6 +9,10 @@ data/cache/
 data/audio/
 data/killtest/
 data/killtest_report.json
+data/case_drafts.json
+data/cases.json
+data/prism_calibration.json
+data/rejected.json
 *.db
 demo/audio/
 brag-output*/
