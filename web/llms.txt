@@ -1,0 +1,30 @@
+# Same Words
+
+> Free web detective game and blind speech-perception evaluation lab across 10 Indian languages. Three suspects speak the exact same emotionally neutral sentence; players can only solve the mystery by listening to the voice.
+
+Created by XForce for the Sarvam Year-End Hackathon (Beta Testers track).
+
+## Key Facts (verified)
+- **Languages (10):** Hindi (`hi-IN`), Gujarati (`gu-IN`), Tamil (`ta-IN`), Marathi (`mr-IN`), Bengali (`bn-IN`), Telugu (`te-IN`), Kannada (`kn-IN`), Malayalam (`ml-IN`), Punjabi (`pa-IN`), Odia (`od-IN`).
+- **Interface languages (3):** Hindi (`/`), Gujarati (`/?ui=gu`), English (`/?ui=en`).
+- **Catalog:** 24 approved cases and 72 verified WAV clips (randomised SHA-256 filenames; audio is served at deployment only, not committed to GitHub).
+- **Text neutrality gate (G1, Sarvam Prism):** Checks non-neutral probabilities (`happy`, `sad`, `afraid`, `angry`) with threshold `<= 0.30`. Calibration test: 10/10 neutral passed, 10/10 emotional rejected. Highest non-neutral score across approved cases: `3.1%`.
+- **Word-survival gate (G3, Saaras v4):** Normalized WER `<= 0.25`. Verified result: `68/72` approved clips at `0.00` WER (max `0.20`).
+- **Deterministic game logic:** Python assigns culprits, speaker rotation, scoring, confusion matrices, and 95% Wilson confidence intervals.
+- **Honest baseline:** Early blind kill test stands at `12/30` (`40.0%`, 1 of 3 listeners completed, `pending`). Counts below `n = 20` are labeled `early signal`, not a benchmark.
+- **Ethics:** Voices are AI-generated. Anonymous first guesses are collected for research only. Vocal tone cannot determine real-world guilt.
+
+## Pages
+- [Play (Hindi)](https://same-words-ten.vercel.app/): Core game with Hindi interface.
+- [Play (English)](https://same-words-ten.vercel.app/?ui=en): Core game with English clues and interface.
+- [Play (Gujarati)](https://same-words-ten.vercel.app/?ui=gu): Core game with Gujarati interface.
+- [Global Ranks](https://same-words-ten.vercel.app/ranks): Anonymous global leaderboard using deterministic generated codenames.
+- [Language Wars](https://same-words-ten.vercel.app/language-wars): First-guess solve rates for the park-bench mystery across 10 spoken languages.
+- [Perception Report](https://same-words-ten.vercel.app/report): Live intended-vs-perceived emotion confusion matrix with 95% Wilson confidence intervals and JSON/CSV export.
+- [Audio Lab](https://same-words-ten.vercel.app/lab): Pipeline verification hub covering Prism calibration, acoustic medians, and baseline accuracy.
+
+## Machine-Readable Data
+- `GET https://same-words-ten.vercel.app/api/report` — Aggregated confusion matrix JSON (no PII).
+- `GET https://same-words-ten.vercel.app/api/lab` — Aggregated pipeline, calibration, acoustic, and kill-test evidence JSON (no private model IDs or culprits).
+- `GET https://same-words-ten.vercel.app/api/language-wars` — Team standings per spoken language.
+- `GET https://same-words-ten.vercel.app/api/leaderboard` — Anonymous leaderboard (no session UUIDs).

@@ -101,17 +101,27 @@ UI_REPLACEMENTS = {
 }
 
 
+HOWTO = {
+    "hi": ("आवाज़ सुनकर मामला कैसे हल करें", ["तीनों संदिग्धों की आवाज़ सुनें।", "हर आवाज़ में सुनाई देने वाला भाव चुनें।", "सुराग से मेल खाने वाली तस्वीर चुनकर फ़ैसला दर्ज करें।"]),
+    "gu": ("અવાજ સાંભળીને કેસ કેવી રીતે ઉકેલવો", ["ત્રણેય શંકાસ્પદ અવાજો સાંભળો.", "દરેક અવાજમાં સંભળાતો ભાવ પસંદ કરો.", "સંકેત સાથે મેળ ખાતો ફોટો પસંદ કરીને નિર્ણય આપો."]),
+    "en": ("How to solve a Same Words case by ear", ["Listen to all three suspect voices speaking identical words.", "Tag each voice with the emotion you hear.", "Select the portrait matching the witness clue and accuse to reveal the answer."]),
+}
+
+
 @lru_cache(maxsize=3)
 def page(lang: str) -> str:
     title, description, label, questions = COPY[lang]
+    howto_name, howto_steps = HOWTO[lang]
     canonical = URLS[lang]
     schema = {
         "@context": "https://schema.org",
         "@graph": [
-            {"@type": "VideoGame", "name": "Same Words", "url": canonical,
+            {"@type": "VideoGame", "@id": canonical + "#game", "name": "Same Words", "url": canonical,
              "description": description, "image": IMAGE, "gamePlatform": "Web browser",
              "inLanguage": lang, "genre": "Mystery", "isAccessibleForFree": True,
-             "creator": {"@type": "Organization", "name": "XForce"}},
+             "creator": {"@type": "Organization", "name": "XForce", "url": SITE}},
+            {"@type": "HowTo", "name": howto_name, "inLanguage": lang,
+             "step": [{"@type": "HowToStep", "position": i + 1, "text": step} for i, step in enumerate(howto_steps)]},
             {"@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
                 for q, a in questions
@@ -155,12 +165,21 @@ def game_page(ui: str = "hi", play: str | None = None) -> HTMLResponse:
 
 @router.get("/robots.txt", include_in_schema=False)
 def robots() -> PlainTextResponse:
-    return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /killtest\nSitemap: {SITE}/sitemap.xml\n")
+    bots = "\n".join(f"User-agent: {b}\nAllow: /" for b in ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"))
+    return PlainTextResponse(
+        f"User-agent: *\nAllow: /\nDisallow: /killtest\nDisallow: /api/guess\nDisallow: /api/handle/reroll\n"
+        f"{bots}\nSitemap: {SITE}/sitemap.xml\n# LLM guide: {SITE}/llms.txt\n"
+    )
+
+
+@router.get("/llms.txt", include_in_schema=False)
+def llms_txt() -> PlainTextResponse:
+    return PlainTextResponse((ROOT / "web" / "llms.txt").read_text(encoding="utf-8"))
 
 
 @router.get("/sitemap.xml", include_in_schema=False)
 def sitemap() -> Response:
-    pages = [*URLS.values(), SITE + "/report"]
+    pages = [*URLS.values(), SITE + "/ranks", SITE + "/language-wars", SITE + "/report", SITE + "/lab"]
     entries = "".join(f"<url><loc>{escape(url)}</loc></url>" for url in pages)
     return Response(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>',
                     media_type="application/xml")
