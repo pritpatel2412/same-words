@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from api.discovery import router as discovery_router
@@ -10,7 +11,40 @@ from api.score import router as score_router
 from api.statistics import router as statistics_router
 from pipeline.config import ROOT
 
+BINARY_SUFFIXES = (".webp", ".woff2", ".jpg", ".jpeg", ".png", ".wav", ".mp3", ".ogg")
+
+
+class TextOnlyGZip:
+    """Skip gzip on already-compressed media (WebP/WOFF2/JPG/WAV) to avoid CPU stalls."""
+
+    def __init__(self, asgi_app, minimum_size: int = 500) -> None:
+        self.raw = asgi_app
+        self.gzip = GZipMiddleware(asgi_app, minimum_size=minimum_size)
+
+    async def __call__(self, scope, receive, send) -> None:
+        path = scope.get("path", "").lower()
+        target = self.raw if path.endswith(BINARY_SUFFIXES) else self.gzip
+        await target(scope, receive, send)
+
+
 app = FastAPI(title="SAME WORDS")
+app.add_middleware(TextOnlyGZip, minimum_size=500)
+
+
+@app.middleware("http")
+async def asset_cache_headers(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/assets/"):
+        if path.endswith((".woff2", ".webp", ".jpg", ".png", ".svg")):
+            response.headers["Cache-Control"] = "public, max-age=604800, immutable"
+        elif request.query_params.get("v"):
+            response.headers["Cache-Control"] = "public, max-age=86400"
+        else:
+            response.headers["Cache-Control"] = "public, max-age=300"
+    return response
+
+
 app.include_router(discovery_router)
 app.include_router(game_router)
 app.include_router(statistics_router)

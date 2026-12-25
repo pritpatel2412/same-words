@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import time
 from contextlib import closing
 from pathlib import Path
 from uuid import UUID
@@ -67,27 +68,32 @@ def _best_streak(flags: list[bool]) -> int:
     return best
 
 
+_lb_cache: tuple[str, int, float, tuple[list[tuple], dict[str, int]]] | None = None
+
+
 def _load_rows_and_salts() -> tuple[list[tuple], dict[str, int]]:
-    if database.connection_url():
+    global _lb_cache
+    url = database.connection_url()
+    path = Path(os.getenv("SAME_WORDS_STATE_DIR", DATA)) / "guesses.db"
+    key, epoch, now = url or str(path), database.read_epoch(), time.monotonic()
+    if _lb_cache and _lb_cache[0] == key and _lb_cache[1] == epoch and now < _lb_cache[2]:
+        return _lb_cache[3]
+    if url:
         with database.connect() as db:
             rows = db.execute(f"SELECT {FIELDS} FROM same_words.guesses ORDER BY recorded_at ASC").fetchall()
-            salts: dict[str, int] = {}
             try:
                 salts = dict(db.execute("SELECT session, salt FROM same_words.player_handles").fetchall())
             except PsycopgError:
-                # ponytail: graceful fallback until player_handles DDL is applied on Postgres
                 db.rollback()
                 salts = {}
-            return rows, salts
-    path = Path(os.getenv("SAME_WORDS_STATE_DIR", DATA)) / "guesses.db"
-    if not path.is_file():
-        return [], {}
-    with closing(sqlite3.connect(path)) as db:
-        rows = db.execute(f"SELECT {FIELDS} FROM game_guesses ORDER BY recorded_at ASC").fetchall()
-        salts = {}
-        exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='player_handles'").fetchone()
-        if exists:
-            salts = dict(db.execute("SELECT session, salt FROM player_handles").fetchall())
+    elif path.is_file():
+        with closing(sqlite3.connect(path)) as db:
+            rows = db.execute(f"SELECT {FIELDS} FROM game_guesses ORDER BY recorded_at ASC").fetchall()
+            exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='player_handles'").fetchone()
+            salts = dict(db.execute("SELECT session, salt FROM player_handles").fetchall()) if exists else {}
+    else:
+        rows, salts = [], {}
+    _lb_cache = (key, epoch, now + 5.0, (rows, salts))
     return rows, salts
 
 
@@ -201,9 +207,10 @@ def leaderboard(
 def reroll_handle(payload: RerollRequest) -> dict:
     session = str(payload.session)
     salt = _bump_salt(session)
+    database.bump_read_epoch()
     return {"handle": handle_for(session, salt)}
 
 
 @router.get("/ranks", include_in_schema=False)
 def ranks_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "ranks.html", headers={"Cache-Control": "no-cache"})
+    return FileResponse(ROOT / "web" / "ranks.html", headers={"Cache-Control": "public, max-age=30, stale-while-revalidate=300"})

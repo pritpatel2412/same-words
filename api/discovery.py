@@ -91,7 +91,7 @@ def page(lang: str) -> str:
 
 @router.get("/", include_in_schema=False)
 def game_page(ui: str = "hi", play: str | None = None) -> HTMLResponse:
-    headers = {"Cache-Control": "no-cache"}
+    headers = {"Cache-Control": "private, max-age=0" if play else "public, max-age=30, stale-while-revalidate=300"}
     if play:
         headers["X-Robots-Tag"] = "noindex, follow"
     return HTMLResponse(page(ui if ui in COPY else "hi"), headers=headers)

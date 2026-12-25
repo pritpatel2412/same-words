@@ -3,6 +3,7 @@ import json
 import os
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
@@ -42,6 +43,20 @@ def connect() -> Iterator[psycopg.Connection]:
 _lock = threading.Lock()
 _catalogue: list[dict] = []
 _expires = 0.0
+# ponytail: bounded in-process LRU for immutable SHA-256 WAVs; move to CDN when traffic scales
+_audio_cache: OrderedDict[str, bytes] = OrderedDict()
+_AUDIO_LIMIT = 96
+_read_epoch = 0
+
+
+def read_epoch() -> int:
+    return _read_epoch
+
+
+def bump_read_epoch() -> None:
+    global _read_epoch
+    with _lock:
+        _read_epoch += 1
 
 
 def published() -> list[dict]:
@@ -51,16 +66,25 @@ def published() -> list[dict]:
             with connect() as db:
                 row = db.execute("SELECT contents FROM same_words.catalogue WHERE active").fetchone()
             _catalogue = [e for e in row[0] if e["approved"]] if row else []
-            _expires = time.monotonic() + 45
+            _expires = time.monotonic() + 300
         return _catalogue
 
 
 def audio_bytes(name: str) -> bytes:
+    with _lock:
+        if name in _audio_cache:
+            _audio_cache.move_to_end(name)
+            return _audio_cache[name]
     with connect() as db:
         row = db.execute("SELECT wav FROM same_words.audio WHERE name = %s", (name,)).fetchone()
     if not row:
         raise HTTPException(404, "Voice clip not available.")
-    return bytes(row[0])
+    data = bytes(row[0])
+    with _lock:
+        _audio_cache[name] = data
+        if len(_audio_cache) > _AUDIO_LIMIT:
+            _audio_cache.popitem(last=False)
+    return data
 
 
 def store_first(db: psycopg.Connection, values: tuple) -> tuple:

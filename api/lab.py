@@ -119,13 +119,30 @@ def summarise_killtest(payload: dict | None) -> dict | None:
     }
 
 
+_LAB_CACHE: tuple[tuple[int, ...], dict] | None = None
+
+
+def _stamp(data_dir: Path) -> tuple[int, ...]:
+    return tuple(
+        (data_dir / name).stat().st_mtime_ns if (data_dir / name).is_file() else -1
+        for name in ("cases.json", "prism_calibration.json", "killtest_report.json")
+    )
+
+
 def build_lab(data_dir: Path = DATA) -> dict:
-    return {
+    global _LAB_CACHE
+    stamp = _stamp(data_dir)
+    if data_dir == DATA and _LAB_CACHE and _LAB_CACHE[0] == stamp:
+        return _LAB_CACHE[1]
+    result = {
         "pipeline": summarise_pipeline(_load_json(data_dir / "cases.json")),
         "calibration": summarise_calibration(_load_json(data_dir / "prism_calibration.json")),
         "killtest": summarise_killtest(_load_json(data_dir / "killtest_report.json")),
         "chance": {"accuse": round(1 / 3, 4), "emotion": 0.2},
     }
+    if data_dir == DATA:
+        _LAB_CACHE = (stamp, result)
+    return result
 
 
 @router.get("/api/lab")
@@ -145,7 +162,7 @@ def lab_data() -> dict:
 
 @router.get("/lab", include_in_schema=False)
 def lab_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "lab.html", headers={"Cache-Control": "no-cache"})
+    return FileResponse(ROOT / "web" / "lab.html", headers={"Cache-Control": "public, max-age=30, stale-while-revalidate=300"})
 
 
 router.add_api_route("/api/language-wars", language_wars_data)

@@ -2,6 +2,7 @@
 import json
 import os
 import sqlite3
+import time
 from contextlib import closing
 from pathlib import Path
 
@@ -33,15 +34,28 @@ def metric(hits: int, n: int) -> dict:
     return {"hits": hits, "n": n, "interval": wilson(hits, n), "early": n < 20}
 
 
+_cache: tuple[str, int, float, list[tuple]] | None = None
+
+
 def read_results() -> list[tuple]:
-    if database.connection_url():
-        with database.connect() as db:
-            return db.execute(f"SELECT {FIELDS} FROM same_words.guesses").fetchall()
+    global _cache
+    url = database.connection_url()
     path = Path(os.getenv("SAME_WORDS_STATE_DIR", DATA)) / "guesses.db"
-    if not path.is_file():
-        return []
-    with closing(sqlite3.connect(path)) as db:
-        return db.execute(f"SELECT {FIELDS} FROM game_guesses").fetchall()
+    key = url or str(path)
+    epoch = database.read_epoch()
+    now = time.monotonic()
+    if _cache and _cache[0] == key and _cache[1] == epoch and now < _cache[2]:
+        return _cache[3]
+    if url:
+        with database.connect() as db:
+            rows = db.execute(f"SELECT {FIELDS} FROM same_words.guesses").fetchall()
+    elif path.is_file():
+        with closing(sqlite3.connect(path)) as db:
+            rows = db.execute(f"SELECT {FIELDS} FROM game_guesses").fetchall()
+    else:
+        rows = []
+    _cache = (key, epoch, now + 5.0, rows)
+    return rows
 
 
 def summarise(rows: list[tuple], language: str | None = None, speaker: int | None = None) -> dict:
@@ -89,4 +103,4 @@ def report(language: str | None = Query(default=None, pattern="^[a-z]{2}-IN$"),
 
 @router.get("/report", include_in_schema=False)
 def report_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "report.html", headers={"Cache-Control": "no-cache"})
+    return FileResponse(ROOT / "web" / "report.html", headers={"Cache-Control": "public, max-age=30, stale-while-revalidate=300"})
