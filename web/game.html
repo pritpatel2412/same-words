@@ -3,46 +3,128 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SAME WORDS · वही शब्द</title>
-  <link rel="stylesheet" href="/assets/killtest.css">
-  <link rel="stylesheet" href="/assets/game.css">
-  <script src="/assets/game.js" defer></script>
+  <meta name="theme-color" content="#090909">
+  <title>Same Words · वही शब्द</title>
+  <link rel="preload" href="/assets/noto-devanagari.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/scenes.webp" as="image">
+  <link rel="preload" href="/assets/portraits.webp" as="image">
+  <link rel="stylesheet" href="/assets/game.css?v=2">
+  <link rel="stylesheet" href="/assets/voices.css?v=2">
+  <link rel="stylesheet" href="/assets/dialogs.css?v=2">
+  <script src="/assets/game.js?v=2" type="module"></script>
 </head>
 <body>
-  <header class="topbar">
-    <span class="wordmark" lang="en">SAME WORDS</span>
-    <label id="case-menu" hidden>मामला <select id="case-select" aria-label="मामला चुनें"></select></label>
-  </header>
-  <main>
-    <section aria-labelledby="game-heading">
-      <h1 id="game-heading">वही शब्द।</h1>
-      <p class="intro">तीन आवाज़ें, एक ही बयान। सुनिए और पहचानिए कि चीज़ किसने हटाई।</p>
-    </section>
-    <div id="case" class="case-layout" hidden>
-      <section class="story" aria-labelledby="case-title">
-        <h2 id="case-title"></h2>
-        <p id="case-story"></p>
-        <blockquote id="sentence"></blockquote>
-        <h3>गवाह का सुराग</h3>
-        <p id="evidence"></p>
-      </section>
-      <form id="guess-form">
-        <section id="voices" class="voice-stack" aria-label="संदिग्धों की आवाज़ें"></section>
-        <fieldset id="accusation">
-          <legend>आप किसे ज़िम्मेदार मानते हैं?</legend>
-          <div id="suspect-options" class="options"></div>
-        </fieldset>
-        <button class="primary" id="accuse" disabled>फ़ैसला दर्ज करें</button>
-        <p id="consent">आवाज़ें AI से बनी हैं। आपके गुमनाम जवाब शोध के लिए सहेजे जाते हैं।</p>
-      </form>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
+      <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4 2.6Q12 12.3 12 14m0 3h.01"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M2 18V6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm0-8h20"/>
+    </symbol>
+    <symbol id="i-clue" viewBox="0 0 24 24">
+      <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10a3 3 0 0 1 3-3"/>
+    </symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24">
+      <path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.5 4.6Q6.5 2.8 8.2 3.7L21 11q1.6 1 0 2L8.2 20.3q-1.7.9-1.7-.9Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 5L20 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 10h.1m7.8 0h.1m-8 4q4 5 8 0"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  </svg>
+  <header class="mast wrap">
+    <div class="brand" lang="en">
+      <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      Same Words
     </div>
-    <section id="reveal" class="reveal" hidden aria-labelledby="reveal-title">
-      <h2 id="reveal-title" tabindex="-1"></h2>
-      <p id="reveal-detail"></p>
-      <ul id="reveal-labels"></ul>
-      <button class="primary" id="next-case" type="button">अगला मामला</button>
-    </section>
-    <p id="game-status" class="status" role="status">मामले तैयार हो रहे हैं…</p>
+    <nav aria-label="खेल">
+      <button class="help" id="help" aria-haspopup="dialog" aria-label="कैसे खेलें">
+        <svg aria-hidden="true"><use href="#i-help"/></svg><span>कैसे खेलें</span>
+      </button>
+      <button class="pill" id="cases" aria-haspopup="dialog" disabled>
+        <svg aria-hidden="true"><use href="#i-grid"/></svg>सभी मामले
+      </button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div id="load" role="status">मामला खुल रहा है…</div>
+    <button id="retry" class="pill" hidden>फिर कोशिश करें</button>
+    <div id="round" hidden>
+      <article class="scene" aria-labelledby="case-title">
+        <div class="backdrop" aria-hidden="true"><div class="art" id="art"></div><div id="dust"></div></div>
+        <div class="scene-copy">
+          <div class="case-count">
+            <svg aria-hidden="true"><use href="#i-file"/></svg>
+            <span id="counter"></span><span id="segments" aria-hidden="true"></span>
+          </div>
+          <h1 id="case-title" tabindex="-1"></h1>
+          <p id="case-story"></p>
+          <p class="clue"><svg aria-hidden="true"><use href="#i-clue"/></svg><span id="evidence"></span></p>
+        </div>
+      </article>
+      <section class="lineup" aria-label="तीनों संदिग्धों का बयान">
+        <div class="statement">
+          <div>
+            <p>तीनों का बयान</p>
+            <blockquote id="sentence"></blockquote>
+          </div>
+          <button class="pill" id="listen-all">
+            <svg aria-hidden="true"><use href="#i-headphones"/></svg><span>सभी सुनें</span>
+          </button>
+        </div>
+        <form id="guess-form">
+          <div id="voices"></div>
+          <div class="decision">
+            <div class="direction">
+              <span class="steps" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="direction" role="status"></span>
+            </div>
+            <button type="submit" id="accuse" class="pill primary">
+              <span>फ़ैसला दर्ज करें</span><svg aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+        </form>
+      </section>
+      <p class="notice" id="consent">आवाज़ें AI से बनी हैं। आपके गुमनाम जवाब शोध के लिए सहेजे जाते हैं।</p>
+    </div>
+    <p id="error" role="alert"></p>
   </main>
+  <template id="voice-card">
+    <article class="voice">
+      <label class="identity">
+        <input type="radio" name="suspect">
+        <span class="portrait" aria-hidden="true"></span>
+        <span class="identity-label">संदिग्ध <b></b></span>
+        <span class="choice"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+      </label>
+      <div class="track">
+        <button class="play" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <div class="wave">
+          <canvas aria-hidden="true"></canvas>
+          <input type="range" min="0" max="100" value="0" step="0.1" disabled>
+        </div>
+        <time>–:––</time>
+      </div>
+      <button class="tag" aria-haspopup="dialog" type="button">
+        <svg aria-hidden="true"><use href="#i-tag"/></svg>
+        <span>भावना चुनें</span>
+        <svg aria-hidden="true"><use href="#i-down"/></svg>
+      </button>
+    </article>
+  </template>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="sheet">
+      <button class="close" aria-label="बंद करें"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div id="panel-body"></div>
+    </div>
+  </dialog>
 </body>
 </html>

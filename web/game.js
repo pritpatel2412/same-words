@@ -1,156 +1,183 @@
-const labels = { neutral: "सहज", happy: "खुश", sad: "उदास", afraid: "डरा हुआ", angry: "गुस्से में" };
-const byId = (id) => document.getElementById(id);
+import { playerGroup } from "./playback.js?v=2";
+import { gallery, help, labels, setArt, setPortrait, tagVoice, verdict } from "./panels.js?v=2";
+
+const byId = id => document.getElementById(id);
 const form = byId("guess-form");
 const voices = byId("voices");
-const picker = byId("case-select");
-const result = byId("reveal");
-const status = byId("game-status");
-const accuse = byId("accuse");
+const button = byId("accuse");
+const picker = byId("cases");
+const round = byId("round");
 const session = sessionStorage.getItem("same-words-session") ?? crypto.randomUUID();
 sessionStorage.setItem("same-words-session", session);
-let active;
+const results = JSON.parse(sessionStorage.getItem("same-words-results") || "{}");
+let cases, data, player, tags, heard, pending = false;
 
 async function api(path, init) {
-  const response = await fetch(`/api/${path}`, init);
-  if (!response.ok) throw new Error("मामला नहीं खुल सका। फिर से कोशिश करें।");
+  const response = await fetch("/api/" + path, init);
+  if (!response.ok) throw new Error();
   return response.json();
 }
-
-function element(tag, text) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  return node;
+function message(text) {
+  byId("error").textContent = text;
 }
-
-function voiceCard({ id, audio_url }, options) {
-  const card = element("div");
-  card.className = "voice";
-  const audio = element("audio");
-  audio.preload = "none";
-  audio.src = audio_url;
-  const play = element("button", "▶");
-  play.type = "button";
-  play.className = "play";
-  const resetPlay = () => {
-    play.textContent = "▶";
-    play.setAttribute("aria-label", `संदिग्ध ${id} को सुनें`);
-  };
-  resetPlay();
-  for (const event of ["pause", "ended"]) audio.addEventListener(event, resetPlay);
-  play.addEventListener("click", async () => {
-    if (!audio.paused) { audio.pause(); return; }
-    for (const other of voices.querySelectorAll("audio")) { if (other !== audio) other.pause(); }
-    try {
-      await audio.play();
-      play.textContent = "Ⅱ";
-      play.setAttribute("aria-label", `संदिग्ध ${id} की आवाज़ रोकें`);
-      status.textContent = "";
-    } catch {
-      status.textContent = "आवाज़ नहीं चल सकी। फिर से कोशिश करें।";
-    }
-  });
-  const label = element("strong", `संदिग्ध ${id}`);
-  const selection = element("select");
-  selection.name = id;
-  selection.setAttribute("aria-label", `संदिग्ध ${id} की भावना`);
-  selection.add(new Option("भाव चुनें", ""));
-  for (const value of options) selection.add(new Option(labels[value], value));
-  card.append(play, label, selection, audio);
-  return card;
+function guide() {
+  const count = Object.keys(tags).length;
+  const chosen = form.elements.suspect.value;
+  const done = results[data.id];
+  const ready = count === 3 && chosen;
+  button.classList.toggle("ready", Boolean(ready));
+  button.querySelector("span").textContent = done ? "नतीजा देखें" : "फ़ैसला दर्ज करें";
+  document.querySelectorAll(".steps i").forEach((dot, i) => dot.classList.toggle("done", i < count));
+  byId("direction").textContent = done ? "आपका फ़ैसला दर्ज हो गया है।"
+    : ready ? "आपने संदिग्ध " + chosen + " को चुना है।"
+    : count === 3 ? "संदिग्ध चुनने के लिए तस्वीर पर टैप करें।"
+    : count ? "अभी " + (3 - count) + " आवाज़ों के भाव चुनने हैं।"
+    : "तीनों आवाज़ें सुनें और उनकी भावनाएँ चुनें।";
 }
-
-function suspectOption(id) {
-  const option = element("label");
-  option.className = "option";
-  const radio = element("input");
-  radio.type = "radio";
-  radio.name = "suspect";
+function lock(locked) {
+  for (const el of voices.querySelectorAll(".tag, input[type=radio]")) el.disabled = locked;
+}
+function showTag(tag, id) {
+  const value = tags[id];
+  tag.setAttribute("aria-label", "आवाज़ " + id + " की भावना " + (labels[value] || "चुनें"));
+  if (!value) return;
+  tag.querySelector("span").textContent = labels[value];
+  tag.querySelector("use").setAttribute("href", "#i-check");
+  tag.classList.add("filled");
+}
+function voiceCard(suspect, index) {
+  const {id, portrait} = suspect;
+  const card = byId("voice-card").content.firstElementChild.cloneNode(true);
+  card.style.setProperty("--delay", .09 + .07 * index + "s");
+  setPortrait(card.querySelector(".portrait"), portrait);
+  card.querySelector("b").textContent = id;
+  const radio = card.querySelector("input");
   radio.value = id;
-  option.append(radio, element("span", `संदिग्ध ${id}`));
-  return option;
-}
-
-async function showCase(id) {
-  for (const audio of voices.querySelectorAll("audio")) audio.pause();
-  active = null;
-  accuse.disabled = true;
-  result.hidden = true;
-  byId("case").hidden = true;
-  status.textContent = "मामला खुल रहा है…";
-  try {
-    const data = await api(`cases/${id}`);
-    if (picker.value !== id) return;
-    active = data;
-    byId("case-title").textContent = active.title;
-    byId("case-story").textContent = active.story;
-    byId("sentence").textContent = active.sentence;
-    byId("evidence").textContent = active.evidence;
-    voices.replaceChildren(...active.suspects.map((suspect) => voiceCard(suspect, active.options)));
-    byId("suspect-options").replaceChildren(...active.suspects.map(({ id }) => suspectOption(id)));
-    byId("case").hidden = false;
-    status.textContent = "";
-  } catch (error) {
-    status.textContent = error.message;
-  }
-}
-
-function ready() {
-  const fields = new FormData(form);
-  return active && fields.get("suspect") && active.suspects.every(({ id }) => fields.get(id));
-}
-
-form.addEventListener("change", () => { accuse.disabled = !ready(); });
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (accuse.disabled || !ready()) return;
-  const current = active;
-  const fields = new FormData(form);
-  accuse.disabled = true;
-  picker.disabled = true;
-  try {
-    const reveal = await api("guess", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        session, case_id: current.id, suspect: fields.get("suspect"),
-        perceived: Object.fromEntries(current.suspects.map(({ id }) => [id, fields.get(id)])),
-      }),
-    });
-    form.querySelectorAll("input, select").forEach((field) => { field.disabled = true; });
-    byId("reveal-title").textContent = reveal.correct ? "सही पहचाना।" : `संदिग्ध ${reveal.culprit} ज़िम्मेदार था।`;
-    byId("reveal-detail").textContent = `आपका चुनाव: ${reveal.accused}। सही जवाब: ${reveal.culprit}।`;
-    byId("reveal-labels").replaceChildren(...Object.entries(reveal.intended).map(([id, emotion]) =>
-      element("li", `संदिग्ध ${id} · दी गई भावना: ${labels[emotion]} · आपने सुना: ${labels[reveal.perceived[id]]}`)));
-    result.hidden = false;
-    byId("reveal-title").focus();
-    status.textContent = "";
-  } catch (error) {
-    status.textContent = error.message;
-    accuse.disabled = !ready();
-  } finally {
-    picker.disabled = false;
-  }
-});
-
-picker.addEventListener("change", () => showCase(picker.value));
-byId("next-case").addEventListener("click", () => {
-  picker.selectedIndex = (picker.selectedIndex + 1) % picker.options.length;
-  showCase(picker.value);
-});
-
-async function start() {
-  try {
-    const cases = await api("cases");
-    if (!cases.length) {
-      status.textContent = "कोई मामला अभी उपलब्ध नहीं है।";
+  radio.checked = results[data.id]?.accused === id;
+  radio.onchange = guide;
+  const tag = card.querySelector(".tag");
+  showTag(tag, id);
+  tag.onclick = () => {
+    if (!heard.has(id)) {
+      byId("direction").textContent = "पहले आवाज़ " + id + " सुनें।";
+      card.querySelector(".play").click();
       return;
     }
-    for (const item of cases) picker.add(new Option(item.title, item.id));
-    byId("case-menu").hidden = false;
-    await showCase(picker.value);
+    player.stop();
+    tagVoice(id, data.options, tags[id], value => {
+      tags[id] = value;
+      showTag(tag, id);
+      guide();
+    });
+  };
+  player.attach(card, suspect);
+  return card;
+}
+function display() {
+  const result = results[data.id];
+  tags = {...result?.perceived};
+  heard = new Set();
+  player = playerGroup(byId("listen-all"), id => { heard.add(id); message(""); }, message);
+  const number = cases.findIndex(item => item.id === data.id) + 1;
+  byId("counter").textContent = "मामला " + String(number).padStart(2, "0") + " / " + String(cases.length).padStart(2, "0");
+  byId("segments").replaceChildren(...cases.map(item => {
+    const bar = document.createElement("i");
+    bar.className = item.id === data.id ? "current" : results[item.id] ? "done" : "";
+    return bar;
+  }));
+  setArt(byId("art"), data.scene);
+  byId("case-title").textContent = data.title;
+  byId("case-story").textContent = data.story;
+  byId("evidence").textContent = data.evidence;
+  byId("sentence").textContent = "“" + data.sentence + "”";
+  voices.replaceChildren(...data.suspects.map(voiceCard));
+  lock(Boolean(result));
+  guide();
+  round.hidden = false;
+  byId("load").hidden = true;
+  picker.disabled = false;
+  round.classList.add("enter");
+}
+async function openCase(id) {
+  const previous = data;
+  player?.destroy();
+  picker.disabled = round.hidden = byId("retry").hidden = true;
+  round.classList.remove("enter");
+  message("");
+  byId("load").hidden = false;
+  try {
+    cases ??= await api("cases");
+    if (!cases.length) {
+      cases = null;
+      throw new Error("empty");
+    }
+    data = await api("cases/" + (id || cases[0].id));
+    display();
+    if (previous) {
+      byId("case-title").focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    }
   } catch (error) {
-    status.textContent = error.message;
+    byId("load").hidden = true;
+    message(error.message === "empty" ? "अभी कोई मामला उपलब्ध नहीं है।" : "मामला नहीं खुल सका।");
+    byId("retry").hidden = false;
+    byId("retry").onclick = () => openCase(id);
   }
 }
-
-start();
+function reveal() {
+  player.stop();
+  const index = cases.findIndex(item => item.id === data.id);
+  const next = [...cases.slice(index + 1), ...cases.slice(0, index)].find(item => !results[item.id]);
+  verdict(data, results[data.id], next && (() => openCase(next.id)));
+}
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (pending) return;
+  if (results[data.id]) return reveal();
+  const suspect = form.elements.suspect.value;
+  const missing = data.suspects.findIndex(person => !tags[person.id]);
+  if (missing !== -1 || !suspect) {
+    const target = missing !== -1 ? voices.children[missing].querySelector(".tag") : form.elements.suspect[0];
+    target.focus();
+    byId("direction").textContent = missing !== -1 ? "आवाज़ " + data.suspects[missing].id + " का भाव चुनें।"
+      : "जिस पर शक है उसकी तस्वीर चुनें।";
+    return;
+  }
+  player.stop();
+  message("");
+  button.disabled = pending = picker.disabled = true;
+  lock(true);
+  try {
+    results[data.id] = await api("guess", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session, case_id: data.id, suspect, perceived: tags})
+    });
+  } catch {
+    lock(false);
+    message("फ़ैसला दर्ज नहीं हुआ। फिर से कोशिश करें।");
+    return;
+  } finally {
+    button.disabled = pending = picker.disabled = false;
+  }
+  sessionStorage.setItem("same-words-results", JSON.stringify(results));
+  tags = results[data.id].perceived;
+  form.elements.suspect.value = results[data.id].accused;
+  data.suspects.forEach(({id}, i) => showTag(voices.children[i].querySelector(".tag"), id));
+  guide();
+  reveal();
+};
+picker.onclick = () => {
+  player.stop();
+  gallery(cases, data.id, results, openCase);
+};
+byId("help").onclick = () => { player?.stop(); help(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) player?.stop(); });
+for (let i = 0; i < 23; i++) {
+  const particle = document.createElement("i");
+  particle.style.left = Math.random() * 90 + "%";
+  particle.style.top = Math.random() * 105 + "%";
+  particle.style.animationDelay = -Math.random() * 10 + "s";
+  byId("dust").append(particle);
+}
+openCase();

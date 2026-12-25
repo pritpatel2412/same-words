@@ -1,0 +1,124 @@
+body:has(dialog[open]) { overflow: hidden; }
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+  width: min(440px, 100% - 32px);
+  max-height: 90dvh;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  box-shadow: inset 0 1px rgb(255 255 255 / 10%), 0 10px 30px rgb(0 0 0 / 25%);
+  overscroll-behavior: contain;
+}
+dialog[open] { animation: sheet .35s var(--ease); }
+dialog::backdrop { background: rgb(0 0 0 / 74%); backdrop-filter: blur(12px); }
+@keyframes sheet {
+  from { opacity: 0; transform: scale(.96) translateY(16px); }
+}
+.sheet { position: relative; padding: 30px; }
+.close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  background: var(--lift);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.close:hover { background: var(--line); }
+h2 { font-weight: 600; font-size: 26px; line-height: 1.25; margin: 0 38px 24px 0; }
+dialog .primary { width: 100%; margin-top: 24px; }
+.instructions { margin: 0; padding-left: 1.3em; }
+.instructions li { padding-left: 8px; margin-bottom: 15px; }
+.instructions li::marker { color: var(--muted); }
+.options { display: grid; gap: 9px; }
+.emotion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  background: var(--canvas);
+  border-radius: 100px;
+  padding: 10px 16px;
+  font-size: 16px;
+}
+.emotion svg:first-child { height: 24px; width: 24px; }
+.emotion svg:last-child:not(:first-child) { margin-left: auto; }
+.emotion:hover, .emotion[aria-pressed="true"] { background: var(--lift); }
+.emotion[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--focus); }
+.cases-panel { width: min(860px, 100% - 32px); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.case-tile {
+  background: var(--lift);
+  overflow: hidden;
+  position: relative;
+  border-radius: 15px;
+  padding-bottom: 12px;
+  animation: arrive .4s var(--ease) var(--delay) backwards;
+  font-weight: 500;
+  text-align: left;
+}
+.case-tile .art { display: block; margin-bottom: 12px; transition: transform .45s var(--ease); }
+.case-tile:hover .art { transform: scale(1.06); }
+.tile-title { display: block; padding: 0 12px; }
+.case-tile[aria-current] { box-shadow: 0 0 0 2px var(--focus); }
+.case-tile svg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--ink);
+  color: var(--canvas);
+  border-radius: 50%;
+  padding: 4px;
+  width: 24px;
+  height: 24px;
+}
+.spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 30px;
+  padding: 22px 30px;
+  font-weight: 500;
+  background: radial-gradient(ellipse at 75% 100%, #d44df0, transparent 60%),
+    linear-gradient(125deg, #251954, #6a4cf5 74%);
+}
+.spotlight strong { display: block; font-size: 78px; line-height: 1.1; }
+.spotlight .portrait {
+  position: absolute;
+  z-index: -1;
+  width: 64%;
+  top: -2%;
+  right: -4%;
+  mix-blend-mode: luminosity;
+  mask-image: linear-gradient(90deg, transparent, black 40%);
+  animation: unmask .9s var(--ease) both;
+}
+@keyframes unmask {
+  from { filter: brightness(2) blur(16px); transform: scale(1.18); opacity: 0; }
+}
+.matched { font-size: 17px; font-weight: 500; margin: 24px 0 10px; }
+.comparison { width: 100%; border-collapse: collapse; text-align: left; }
+.comparison th { color: var(--muted); font-weight: 400; font-size: 14px; }
+.comparison th, .comparison td { border-bottom: 1px solid var(--line); padding: 9px 0; }
+.comparison td:first-child { font-weight: 600; }
+.comparison svg { width: 16px; height: 16px; vertical-align: middle; margin-left: 8px; }
+.comparison tbody tr { animation: arrive .38s var(--ease) .18s backwards; }
+.comparison tbody tr:nth-child(2) { animation-delay: .25s; }
+.comparison tbody tr:nth-child(3) { animation-delay: .32s; }
+@media (max-width: 809px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cases-panel { width: min(520px, 100% - 32px); }
+}
+@media (max-width: 480px) {
+  .sheet { padding: 24px 18px; }
+  h2 { font-size: 22px; margin: 3px 44px 24px 0; }
+  .tile-title, .comparison { font-size: 14px; }
+  .comparison th { font-size: 13px; }
+  .spotlight { padding: 17px 22px; }
+  .spotlight strong { font-size: 58px; }
+  .spotlight .portrait { width: auto; height: 130%; }
+}
