@@ -22,3 +22,12 @@
 - Eight Hindi cases passed the text gates. On 20 calibration examples, all 10 neutral items passed and all 10 emotional items were rejected at 0.30.
 - All 24 candidate clips passed the audio checks and Saaras word-error limit. A cached rerun produced the same catalogue.
 - The local Hindi pilot passed a 360-pixel browser check covering playback, three perception tags, accusation, and reveal. The test guess is separate from listening results. Case approval and public deployment are pending.
+
+## Public game and language verification (2026-12-25)
+
+- [Play Same Words](https://same-words-ten.vercel.app/) or [try two rounds](https://same-words-ten.vercel.app/?play=c01.c02&ui=en). All eight mysteries now include Hindi and Gujarati performances. The park bench also supports eight other spoken languages.
+- Prit approved the initial 51 recordings and then the additional 21 Gujarati recordings. All 72 public WAVs matched their content hashes. The release contains 24 language-specific rounds. Sarvam Translate adapts one statement at a time, and each new version goes through the text and audio checks.
+- The interface selector displays its current language. Hindi and Gujarati load matching voices. English uses English clues with Hindi audio by default. An independent voice selector enables the foreign-ear challenge.
+- Verified the ten spoken versions at 360 pixels in a browser. Tested first-guess handling in a rolled-back database transaction. Review sessions stay out of the [listener report](https://same-words-ten.vercel.app/report).
+- Scorecards are downloadable as PNGs. Challenge links contain the round IDs and interface language. The site serves localized descriptions, visible FAQs, structured data, link previews and a sitemap.
+- Remaining work includes observing first-time players on a physical phone, the consent-based human versus AI duel and a narrated demo. The Building update is on hold until new post links arrive.
