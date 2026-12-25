@@ -12,6 +12,7 @@ from api.database import direct_url
 from pipeline.config import DATA, read_setting
 from pipeline.gate import gate_errors
 from pipeline.schema import SUSPECTS, Case, Translation
+from pipeline.traffic_migration import TRAFFIC_DDL
 
 DDL = (
     "CREATE SCHEMA IF NOT EXISTS same_words",
@@ -29,6 +30,7 @@ DDL = (
     """CREATE TABLE IF NOT EXISTS same_words.player_handles (
         session text PRIMARY KEY, salt integer NOT NULL DEFAULT 0
     )""",
+    TRAFFIC_DDL,
 )
 
 

@@ -6,12 +6,13 @@ from contextlib import closing
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from api import database as db
 from api.scenes import scene_for
+from api.traffic import observed_traffic
 from pipeline.cases import SPEAKERS
 from pipeline.config import DATA
 from pipeline.schema import EMOTIONS, SUSPECTS, Delivery, SuspectId
@@ -182,11 +183,12 @@ def reveal_evidence(entry: dict) -> dict:
 
 
 @router.post("/api/guess")
-def guess(payload: Guess) -> dict:
+def guess(payload: Guess, request: Request) -> dict:
     entry = find_case(payload.case_id)
     if db.connection_url():
+        traffic = observed_traffic(request.headers, vercel=os.getenv("VERCEL") == "1")
         with db.connect() as connection:
-            result = verdict(db.store_first(connection, db.guess_values(payload, entry)))
+            result = verdict(db.store_first(connection, db.guess_values(payload, entry), traffic))
     else:
         state = Path(os.environ.get("SAME_WORDS_STATE_DIR", DATA))
         database = state / ("review.db" if os.environ.get("SAME_WORDS_REVIEW") == "1" else GUESSES.name)

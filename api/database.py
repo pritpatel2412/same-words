@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 import psycopg
 from fastapi import HTTPException
 
+from api.traffic import UNKNOWN_TRAFFIC, Traffic
 from pipeline.config import read_setting
 
 if TYPE_CHECKING:
@@ -87,13 +88,14 @@ def audio_bytes(name: str) -> bytes:
     return data
 
 
-def store_first(db: psycopg.Connection, values: tuple) -> tuple:
+def store_first(db: psycopg.Connection, values: tuple, traffic: Traffic = UNKNOWN_TRAFFIC) -> tuple:
     db.execute("""
         INSERT INTO same_words.guesses
-          (session, case_id, accused, perceived, correct, culprit, intended, speakers, language)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+          (session, case_id, accused, perceived, correct, culprit, intended, speakers, language,
+           country_code, traffic_signal)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
         ON CONFLICT (session, case_id) DO NOTHING
-    """, values)
+    """, (*values, *traffic))
     row = db.execute("""
         SELECT accused, perceived, correct, culprit, intended
         FROM same_words.guesses WHERE session = %s AND case_id = %s

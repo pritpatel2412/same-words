@@ -10,6 +10,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
 
 from api import database
+from api.traffic import SIGNAL_ORDER, combine_signal
 from pipeline.cases import SPEAKERS
 from pipeline.config import DATA, ROOT
 from pipeline.schema import EMOTIONS
@@ -48,7 +49,7 @@ def read_results() -> list[tuple]:
         return _cache[3]
     if url:
         with database.connect() as db:
-            rows = db.execute(f"SELECT {FIELDS} FROM same_words.guesses").fetchall()
+            rows = db.execute(f"SELECT {FIELDS}, traffic_signal FROM same_words.guesses").fetchall()
     elif path.is_file():
         with closing(sqlite3.connect(path)) as db:
             rows = db.execute(f"SELECT {FIELDS} FROM game_guesses").fetchall()
@@ -59,13 +60,14 @@ def read_results() -> list[tuple]:
 
 
 def summarise(rows: list[tuple], language: str | None = None, speaker: int | None = None) -> dict:
-    players: set[str] = set()
+    traffic_by_session: dict[str, str] = {}
     solved = guesses = matched = labels = 0
     counts = {mood: dict.fromkeys(EMOTIONS, 0) for mood in EMOTIONS}
-    for session, correct, lang, cast, intended, perceived in rows:
+    for session, correct, lang, cast, intended, perceived, *metadata in rows:
         if language and language != lang:
             continue
-        players.add(session)
+        previous = traffic_by_session.get(session, "unknown")
+        traffic_by_session[session] = combine_signal(previous, metadata[0] if metadata else None)
         guesses += 1
         solved += int(correct)
         voices, heard = json.loads(cast), json.loads(perceived)
@@ -89,7 +91,8 @@ def summarise(rows: list[tuple], language: str | None = None, speaker: int | Non
         key=lambda item: (-item["count"], item["intended"], item["heard"]),
     )[:5]
     return {
-        "players": len(players), "guesses": guesses, "solved": metric(solved, guesses),
+        "players": len(traffic_by_session), "guesses": guesses, "solved": metric(solved, guesses),
+        "traffic": {signal: sum(kind == signal for kind in traffic_by_session.values()) for signal in SIGNAL_ORDER},
         "match": metric(matched, labels), "matrix": matrix, "top_confusions": confusions,
         "languages": sorted({row[2] for row in rows}),
     }
