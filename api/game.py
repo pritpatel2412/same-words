@@ -7,9 +7,10 @@ from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from api import database as db
 from api.scenes import scene_for
 from pipeline.cases import SPEAKERS
 from pipeline.config import DATA, ROOT
@@ -38,6 +39,8 @@ class Guess(BaseModel):
 
 
 def available_cases(catalogue: Path = CATALOGUE) -> list[dict]:
+    if catalogue == CATALOGUE and db.connection_url():
+        return db.published()
     if not catalogue.is_file():
         return []
     review = os.environ.get("SAME_WORDS_REVIEW") == "1"
@@ -47,8 +50,9 @@ def available_cases(catalogue: Path = CATALOGUE) -> list[dict]:
 
 def playable(entry: dict, folder: Path) -> bool:
     audio = entry.get("audio", {})
+    remote = folder == AUDIO and bool(db.connection_url())
     return set(audio) == set(SUSPECTS) and all(
-        re.fullmatch(r"[a-f\d]{32}\.wav", clip.get("file", "")) and (folder / clip["file"]).is_file()
+        re.fullmatch(r"[a-f\d]{32}\.wav", clip.get("file", "")) and (remote or (folder / clip["file"]).is_file())
         for clip in audio.values()
     )
 
@@ -85,9 +89,7 @@ def public_case(entry: dict) -> dict:
 
 
 def record_guess(database: Path, guess: Guess, entry: dict) -> dict:
-    case = entry["case"]
-    labels = json.dumps(guess.perceived, sort_keys=True)
-    session = str(guess.session)
+    values = db.guess_values(guess, entry)
     database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database, timeout=10)) as connection, connection:
         connection.execute("""
@@ -99,17 +101,19 @@ def record_guess(database: Path, guess: Guess, entry: dict) -> dict:
                 PRIMARY KEY (session, case_id)
             )
         """)
-        intended = {suspect["id"]: suspect["delivery"] for suspect in case["suspects"]}
-        speakers = {suspect["id"]: suspect["speaker"] for suspect in case["suspects"]}
         connection.execute("""
             INSERT INTO game_guesses (session, case_id, accused, perceived, correct, culprit, intended, speakers, language)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (session, case_id) DO NOTHING
-        """, (session, case["id"], guess.suspect, labels, guess.suspect == case["culprit"], case["culprit"],
-              json.dumps(intended), json.dumps(speakers), case["lang"]))
-        accused, saved_labels, correct, culprit, saved_intended = connection.execute(
+        """, values)
+        saved = connection.execute(
             "SELECT accused, perceived, correct, culprit, intended FROM game_guesses WHERE session = ? AND case_id = ?",
-            (session, case["id"]),
+            values[:2],
         ).fetchone()
+    return verdict(saved)
+
+
+def verdict(saved: tuple) -> dict:
+    accused, saved_labels, correct, culprit, saved_intended = saved
     intended = json.loads(saved_intended)
     perceived = json.loads(saved_labels)
     return {
@@ -146,10 +150,13 @@ def case_detail(case_id: str) -> dict:
 
 
 @router.get("/api/voice/{name}")
-def game_audio(name: str) -> FileResponse:
+def game_audio(name: str) -> Response:
     if not re.fullmatch(r"[a-f\d]{32}\.wav", name):
         raise HTTPException(404, "Voice clip not available.")
     if any(audio["file"] == name for entry in available_cases() for audio in entry["audio"].values()):
+        if db.connection_url():
+            return Response(db.audio_bytes(name), media_type="audio/wav",
+                            headers={"Cache-Control": "public, max-age=86400, immutable"})
         path = AUDIO / name
         if path.is_file():
             return FileResponse(path, media_type="audio/wav", filename="voice.wav")
@@ -158,6 +165,10 @@ def game_audio(name: str) -> FileResponse:
 
 @router.post("/api/guess")
 def guess(payload: Guess) -> dict:
+    entry = find_case(payload.case_id)
+    if db.connection_url():
+        with db.connect() as connection:
+            return verdict(db.store_first(connection, db.guess_values(payload, entry)))
     state = Path(os.environ.get("SAME_WORDS_STATE_DIR", DATA))
     database = state / ("review.db" if os.environ.get("SAME_WORDS_REVIEW") == "1" else GUESSES.name)
-    return record_guess(database, payload, find_case(payload.case_id))
+    return record_guess(database, payload, entry)

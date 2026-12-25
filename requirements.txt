@@ -5,3 +5,4 @@ librosa
 numpy
 pytest
 ruff
+psycopg[binary]>=3.2,<4
