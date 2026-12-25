@@ -1,0 +1,15 @@
+# Progress
+
+## Phase 0 — Prep (2026-12-24, pre-kickoff)
+- **Done:** Read all pack files; verified system clock (`2026-12-24 22:36:55 +05:30`); checked tools (`python 3.12.1`, `node v24.19.0`, `ffmpeg 9.0.1`, `git 2.55.0`, `gh`), `.env` key presence (values hidden: `SARVAM_API_KEY` present, `DATABASE_URL` present), `.gitignore` (added `.venv/` and `data/audio/`), GitHub repo URL (`HTTP 404` — not public or not created yet), and read-only `docs.sarvam.ai` search (no public preview-model docs; noted `language_code` vs `target_language_code` check for Phase 1). Updated `quality-gates/SKILL.md`, `docs/SPEC.md`, `phases/PHASE_2_cases_gates.md`, `phases/PHASE_3_render_pipeline.md` for G1 (`max <= 0.30` across `happy/sad/afraid/angry`, log all 5, 10+10 calibration test) and deployment-only `data/audio/`.
+- **Skipped (intentional — pre-Dec 25):** No project code, no `.venv` install, no `git init`/commits, no API calls.
+- **Known issues / Open:** No organizer Discord answers yet; `github.com/pritpatel2412/same-words` returns 404; confirm 2 friends for Day 1 blind test; line up 20+ players for Dec 26–28; `hackathon-updates` skill missing (using structured UPDATE CARD).
+- **Next:** Wait for `"kickoff"` on Dec 25, 2026 to start Phase 1.
+
+## Phase 1 — Adapter and blind listening test (2026-12-25)
+
+- Pushed the Python 3.11 scaffold, cached Sarvam adapter, and render tests.
+- Verified the private preview contract against Sarvam’s documentation and used the documented SDK to generate 30 English clips. The trial crosses five deliveries, three sentences, and two voices.
+- Implemented private listener links with one shuffled order per listener, persistent labels, and overall and per-delivery accuracy.
+- Generated the local report with 0 of 90 labels and no accuracy estimate. Phase 2 is pending the three-person blind listening test.
+- Preview configuration, generated audio, the trial answer key, and the report stay local. The hackathon Started update is pending submission.
