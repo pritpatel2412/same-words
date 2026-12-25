@@ -1,0 +1,14 @@
+.env
+.venv/
+.uv-cache/
+.uv-python/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+data/cache/
+data/audio/
+data/killtest/
+data/killtest_report.json
+*.db
+demo/audio/
+brag-output*/
