@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>Can listeners hear an AI voice’s emotion? | Same Words report</title>
+  <meta name="description" content="See anonymous first guesses in Same Words. Compare the intended emotion in AI-generated speech with what listeners heard, by spoken language and voice.">
+  <link rel="canonical" href="https://same-words-ten.vercel.app/report">
+  <link rel="stylesheet" href="/assets/game.css?v=2">
+  <link rel="stylesheet" href="/assets/report.css">
+  <script type="module" src="/assets/report.js"></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="/"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Same Words</a>
+    <a href="/" class="pill primary">Play a case ↗</a>
+  </header>
+  <main class="wrap">
+    <h1>What did you hear?</h1>
+    <p class="deck">The suspects say identical words. Compare the emotion requested from the AI with what players heard in each voice.</p>
+    <div class="filters">
+      <label>Spoken language<select id="language"><option value="">All languages</option></select></label>
+      <label>Voice<select id="voice">
+        <option value="">All voices</option><option value="0">Voice 1</option><option value="1">Voice 2</option><option value="2">Voice 3</option>
+      </select></label>
+    </div>
+    <p id="sample" role="status">Loading anonymous results…</p>
+    <div id="report" hidden>
+      <div class="numbers">
+        <article><h2>Cases solved</h2><strong id="solved"></strong><p id="solved-ci"></p></article>
+        <article><h2>Emotion matches</h2><strong id="match"></strong><p id="match-ci"></p></article>
+      </div>
+      <h2>Intended vs. heard</h2>
+      <p>Each row is an intended emotion. Read across to see what listeners chose. The diagonal counts matches.</p>
+      <div class="matrix" tabindex="0" role="region" aria-label="Emotion counts by intended and perceived delivery">
+        <table><thead><tr><th>Intended ↓<br>Heard →</th><th>Neutral</th><th>Happy</th><th>Sad</th><th>Afraid</th><th>Angry</th><th>n</th><th>95% interval</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="empty"></p>
+    </div>
+    <section>
+      <h2>How to read the results</h2>
+      <p>One browser session can contribute its first guess in each round. Each guess includes three emotion labels. The voice filter narrows the emotion labels only. Voice numbers stay with the speakers as they move between portraits A, B and C.</p>
+      <p>Intervals use the 95% Wilson method. A dash means no observations. Counts below 20 are early signals. Listeners can play multiple rounds, so treat these intervals as descriptive. Review sessions are excluded.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+"""Aggregate anonymous first guesses, excluding the local review database."""
+import json
+import os
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from fastapi import APIRouter, Query
+from fastapi.responses import FileResponse
+
+from api import database
+from pipeline.cases import SPEAKERS
+from pipeline.config import DATA, ROOT
+from pipeline.schema import EMOTIONS
+
+router = APIRouter()
+FIELDS = "session, correct, language, speakers, intended, perceived"
+
+
+def wilson(hits: int, n: int) -> tuple[float, float] | None:
+    if n == 0:
+        return None
+    z = 1.96
+    p = hits / n
+    centre = p + z * z / (2 * n)
+    margin = z * (p * (1 - p) / n + z * z / (4 * n * n)) ** .5
+    scale = 1 + z * z / n
+    return (0 if hits == 0 else (centre - margin) / scale,
+            1 if hits == n else (centre + margin) / scale)
+
+
+def metric(hits: int, n: int) -> dict:
+    return {"hits": hits, "n": n, "interval": wilson(hits, n), "early": n < 20}
+
+
+def read_results() -> list[tuple]:
+    if database.connection_url():
+        with database.connect() as db:
+            return db.execute(f"SELECT {FIELDS} FROM same_words.guesses").fetchall()
+    path = Path(os.getenv("SAME_WORDS_STATE_DIR", DATA)) / "guesses.db"
+    if not path.is_file():
+        return []
+    with closing(sqlite3.connect(path)) as db:
+        return db.execute(f"SELECT {FIELDS} FROM game_guesses").fetchall()
+
+
+def summarise(rows: list[tuple], language: str | None = None, speaker: int | None = None) -> dict:
+    players: set[str] = set()
+    solved = guesses = matched = labels = 0
+    counts = {mood: dict.fromkeys(EMOTIONS, 0) for mood in EMOTIONS}
+    for session, correct, lang, cast, intended, perceived in rows:
+        if language and language != lang:
+            continue
+        players.add(session)
+        guesses += 1
+        solved += int(correct)
+        voices, heard = json.loads(cast), json.loads(perceived)
+        for person, delivery in json.loads(intended).items():
+            if speaker is not None and voices[person] != SPEAKERS[speaker]:
+                continue
+            counts[delivery][heard[person]] += 1
+            matched += int(delivery == heard[person])
+            labels += 1
+    matrix = {
+        mood: {"counts": cells, **metric(cells[mood], sum(cells.values()))}
+        for mood, cells in counts.items()
+    }
+    return {
+        "players": len(players), "guesses": guesses, "solved": metric(solved, guesses),
+        "match": metric(matched, labels), "matrix": matrix,
+        "languages": sorted({row[2] for row in rows}),
+    }
+
+
+@router.get("/api/report")
+def report(language: str | None = Query(default=None, pattern="^[a-z]{2}-IN$"),
+           speaker: int | None = Query(default=None, ge=0, le=2)) -> dict:
+    return summarise(read_results(), language, speaker)
+
+
+@router.get("/report", include_in_schema=False)
+def report_page() -> FileResponse:
+    return FileResponse(ROOT / "web" / "report.html", headers={"Cache-Control": "no-cache"})
