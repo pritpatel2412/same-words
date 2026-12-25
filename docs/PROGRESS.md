@@ -14,3 +14,8 @@
 - Generated the local report with 0 of 90 labels and no accuracy estimate. Phase 2 is pending the three-person blind listening test.
 - Preview configuration, generated audio, the trial answer key, and the report stay local.
 - Sarvam confirmed receipt of the Started update for the public GitHub repo. Leaderboard review is pending.
+
+## Live sprint (2026-12-25)
+
+- The initial listening sample contains one completed English session and 12 correct labels out of 30 (40%). Correct per delivery out of six: neutral 2, happy 1, sad 2, afraid 3, angry 4. The full three-person test is incomplete. Prit directed us to continue with a Hindi pilot using the partial result.
+- Sarvam confirmed receipt of the Started update with XForce and the published X post. Review is pending.
