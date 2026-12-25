@@ -12,4 +12,5 @@
 - Verified the private preview contract against Sarvam’s documentation and used the documented SDK to generate 30 English clips. The trial crosses five deliveries, three sentences, and two voices.
 - Implemented private listener links with one shuffled order per listener, persistent labels, and overall and per-delivery accuracy.
 - Generated the local report with 0 of 90 labels and no accuracy estimate. Phase 2 is pending the three-person blind listening test.
-- Preview configuration, generated audio, the trial answer key, and the report stay local. The hackathon Started update is pending submission.
+- Preview configuration, generated audio, the trial answer key, and the report stay local.
+- Sarvam confirmed receipt of the Started update for the public GitHub repo. Leaderboard review is pending.
