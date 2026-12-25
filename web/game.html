@@ -11,10 +11,12 @@
   <link rel="stylesheet" href="/assets/game.css?v=2">
   <link rel="stylesheet" href="/assets/voices.css?v=2">
   <link rel="stylesheet" href="/assets/dialogs.css?v=2">
-  <script src="/assets/game.js?v=2" type="module"></script>
+  <link rel="stylesheet" href="/assets/languages.css">
+  <script src="/assets/game.js?v=3" type="module"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24">
       <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
       <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
@@ -46,11 +48,12 @@
       Same Words
     </div>
     <nav aria-label="खेल">
+      <button id="interface" aria-label="Switch interface to English" lang="en">EN</button>
       <button class="help" id="help" aria-haspopup="dialog" aria-label="कैसे खेलें">
         <svg aria-hidden="true"><use href="#i-help"/></svg><span>कैसे खेलें</span>
       </button>
       <button class="pill" id="cases" aria-haspopup="dialog" disabled>
-        <svg aria-hidden="true"><use href="#i-grid"/></svg>सभी मामले
+        <svg aria-hidden="true"><use href="#i-grid"/></svg><span>सभी मामले</span>
       </button>
     </nav>
   </header>
@@ -73,7 +76,13 @@
       <section class="lineup" aria-label="तीनों संदिग्धों का बयान">
         <div class="statement">
           <div>
-            <p>तीनों का बयान</p>
+            <div class="spoken">
+              <p id="shared">तीनों का बयान</p>
+              <button id="language" type="button" aria-haspopup="dialog" hidden>
+                <svg aria-hidden="true"><use href="#i-globe"/></svg><span></span>
+                <svg aria-hidden="true"><use href="#i-down"/></svg>
+              </button>
+            </div>
             <blockquote id="sentence"></blockquote>
           </div>
           <button class="pill" id="listen-all">

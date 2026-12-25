@@ -1,5 +1,7 @@
-import { playerGroup } from "./playback.js?v=2";
-import { gallery, help, labels, setArt, setPortrait, tagVoice, verdict } from "./panels.js?v=2";
+import "./motion.js";
+import { english, sceneText, setupLocale, t } from "./locale.js";
+import { playerGroup } from "./playback.js?v=3";
+import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=3";
 
 const byId = id => document.getElementById(id);
 const form = byId("guess-form");
@@ -10,7 +12,11 @@ const round = byId("round");
 const session = sessionStorage.getItem("same-words-session") ?? crypto.randomUUID();
 sessionStorage.setItem("same-words-session", session);
 const results = JSON.parse(sessionStorage.getItem("same-words-results") || "{}");
-let cases, data, player, tags, heard, pending = false;
+let inventory, cases, data, player, tags, heard, pending = false;
+let variants = [];
+let currentBase;
+const switcher = byId("language");
+setupLocale();
 
 async function api(path, init) {
   const response = await fetch("/api/" + path, init);
@@ -26,21 +32,21 @@ function guide() {
   const done = results[data.id];
   const ready = count === 3 && chosen;
   button.classList.toggle("ready", Boolean(ready));
-  button.querySelector("span").textContent = done ? "नतीजा देखें" : "फ़ैसला दर्ज करें";
+  button.querySelector("span").textContent = done ? t("नतीजा देखें", "See verdict") : t("फ़ैसला दर्ज करें", "Accuse");
   document.querySelectorAll(".steps i").forEach((dot, i) => dot.classList.toggle("done", i < count));
-  byId("direction").textContent = done ? "आपका फ़ैसला दर्ज हो गया है।"
-    : ready ? "आपने संदिग्ध " + chosen + " को चुना है।"
-    : count === 3 ? "संदिग्ध चुनने के लिए तस्वीर पर टैप करें।"
-    : count ? "अभी " + (3 - count) + " आवाज़ों के भाव चुनने हैं।"
-    : "तीनों आवाज़ें सुनें और उनकी भावनाएँ चुनें।";
+  byId("direction").textContent = done ? t("आपका फ़ैसला दर्ज हो गया है।", "Your verdict is in.")
+    : ready ? t("आपने संदिग्ध " + chosen + " को चुना है।", "You chose suspect " + chosen + ".")
+    : count === 3 ? t("संदिग्ध चुनने के लिए तस्वीर पर टैप करें।", "Tap a portrait to choose a suspect.")
+    : count ? t("अभी " + (3 - count) + " आवाज़ों के भाव चुनने हैं।", count + " of 3 voices tagged.")
+    : t("तीनों आवाज़ें सुनें और उनकी भावनाएँ चुनें।", "Listen and tag each voice with the emotion you hear.");
 }
 function lock(locked) {
   for (const el of voices.querySelectorAll(".tag, input[type=radio]")) el.disabled = locked;
 }
 function showTag(tag, id) {
   const value = tags[id];
-  tag.setAttribute("aria-label", "आवाज़ " + id + " की भावना " + (labels[value] || "चुनें"));
-  if (!value) return;
+  tag.setAttribute("aria-label", t("आवाज़ " + id + " की भावना " + (labels[value] || "चुनें"), "Voice " + id + ", " + (labels[value] || "choose emotion")));
+  if (!value) { tag.querySelector("span").textContent = t("भावना चुनें", "Choose emotion"); return; }
   tag.querySelector("span").textContent = labels[value];
   tag.querySelector("use").setAttribute("href", "#i-check");
   tag.classList.add("filled");
@@ -50,6 +56,7 @@ function voiceCard(suspect, index) {
   const card = byId("voice-card").content.firstElementChild.cloneNode(true);
   card.style.setProperty("--delay", .09 + .07 * index + "s");
   setPortrait(card.querySelector(".portrait"), portrait);
+  card.querySelector(".identity-label").firstChild.textContent = t("संदिग्ध ", "Suspect ");
   card.querySelector("b").textContent = id;
   const radio = card.querySelector("input");
   radio.value = id;
@@ -59,7 +66,7 @@ function voiceCard(suspect, index) {
   showTag(tag, id);
   tag.onclick = () => {
     if (!heard.has(id)) {
-      byId("direction").textContent = "पहले आवाज़ " + id + " सुनें।";
+      byId("direction").textContent = t("पहले आवाज़ " + id + " सुनें।", "Listen to voice " + id + " first.");
       card.querySelector(".play").click();
       return;
     }
@@ -78,18 +85,18 @@ function display() {
   tags = {...result?.perceived};
   heard = new Set();
   player = playerGroup(byId("listen-all"), id => { heard.add(id); message(""); }, message);
-  const number = cases.findIndex(item => item.id === data.id) + 1;
-  byId("counter").textContent = "मामला " + String(number).padStart(2, "0") + " / " + String(cases.length).padStart(2, "0");
+  currentBase = inventory.find(item => item.id === data.id).base;
+  const number = cases.findIndex(item => item.base === currentBase) + 1;
+  variants = inventory.filter(item => item.base === currentBase);
+  if (variants.length < 2) variants = inventory.filter(item => item.base === cases[0].base);
+  sceneText(data, number, cases.length, variants);
+  sessionStorage.setItem("current-case", data.id);
   byId("segments").replaceChildren(...cases.map(item => {
     const bar = document.createElement("i");
-    bar.className = item.id === data.id ? "current" : results[item.id] ? "done" : "";
+    bar.className = item.base === currentBase ? "current" : results[item.id] ? "done" : "";
     return bar;
   }));
   setArt(byId("art"), data.scene);
-  byId("case-title").textContent = data.title;
-  byId("case-story").textContent = data.story;
-  byId("evidence").textContent = data.evidence;
-  byId("sentence").textContent = "“" + data.sentence + "”";
   voices.replaceChildren(...data.suspects.map(voiceCard));
   lock(Boolean(result));
   guide();
@@ -106,12 +113,15 @@ async function openCase(id) {
   message("");
   byId("load").hidden = false;
   try {
-    cases ??= await api("cases");
+    inventory ??= await api("cases");
+    cases = [...new Map(inventory.slice().reverse().map(item => [item.base, item])).values()]
+      .sort((a, b) => a.base.localeCompare(b.base));
     if (!cases.length) {
-      cases = null;
+      inventory = null;
       throw new Error("empty");
     }
-    data = await api("cases/" + (id || cases[0].id));
+    const choice = id || sessionStorage.getItem("current-case");
+    data = await api("cases/" + (inventory.find(item => item.id === choice) || cases[0]).id);
     display();
     if (previous) {
       byId("case-title").focus({preventScroll: true});
@@ -119,14 +129,14 @@ async function openCase(id) {
     }
   } catch (error) {
     byId("load").hidden = true;
-    message(error.message === "empty" ? "अभी कोई मामला उपलब्ध नहीं है।" : "मामला नहीं खुल सका।");
+    message(error.message === "empty" ? t("अभी कोई मामला उपलब्ध नहीं है।", "No cases available yet.") : t("मामला नहीं खुल सका।", "Could not load the case."));
     byId("retry").hidden = false;
     byId("retry").onclick = () => openCase(id);
   }
 }
 function reveal() {
   player.stop();
-  const index = cases.findIndex(item => item.id === data.id);
+  const index = cases.findIndex(item => item.base === currentBase);
   const next = [...cases.slice(index + 1), ...cases.slice(0, index)].find(item => !results[item.id]);
   verdict(data, results[data.id], next && (() => openCase(next.id)));
 }
@@ -139,13 +149,13 @@ form.onsubmit = async event => {
   if (missing !== -1 || !suspect) {
     const target = missing !== -1 ? voices.children[missing].querySelector(".tag") : form.elements.suspect[0];
     target.focus();
-    byId("direction").textContent = missing !== -1 ? "आवाज़ " + data.suspects[missing].id + " का भाव चुनें।"
-      : "जिस पर शक है उसकी तस्वीर चुनें।";
+    byId("direction").textContent = missing !== -1 ? t("आवाज़ " + data.suspects[missing].id + " का भाव चुनें।", "Tag voice " + data.suspects[missing].id + " first.")
+      : t("जिस पर शक है उसकी तस्वीर चुनें।", "Select a portrait first.");
     return;
   }
   player.stop();
   message("");
-  button.disabled = pending = picker.disabled = true;
+  switcher.disabled = button.disabled = pending = picker.disabled = true;
   lock(true);
   try {
     results[data.id] = await api("guess", {
@@ -155,10 +165,10 @@ form.onsubmit = async event => {
     });
   } catch {
     lock(false);
-    message("फ़ैसला दर्ज नहीं हुआ। फिर से कोशिश करें।");
+    message(t("फ़ैसला दर्ज नहीं हुआ। फिर से कोशिश करें।", "Could not save your guess. Please try again."));
     return;
   } finally {
-    button.disabled = pending = picker.disabled = false;
+    switcher.disabled = button.disabled = pending = picker.disabled = false;
   }
   sessionStorage.setItem("same-words-results", JSON.stringify(results));
   tags = results[data.id].perceived;
@@ -173,11 +183,13 @@ picker.onclick = () => {
 };
 byId("help").onclick = () => { player?.stop(); help(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) player?.stop(); });
-for (let i = 0; i < 23; i++) {
-  const particle = document.createElement("i");
-  particle.style.left = Math.random() * 90 + "%";
-  particle.style.top = Math.random() * 105 + "%";
-  particle.style.animationDelay = -Math.random() * 10 + "s";
-  byId("dust").append(particle);
-}
+switcher.onclick = () => {
+  player.stop();
+  spokenMenu(variants, data.id, results, openCase);
+};
+byId("interface").onclick = () => {
+  if (pending) return;
+  sessionStorage.setItem("ui", english ? "hi" : "en");
+  location.reload();
+};
 openCase();

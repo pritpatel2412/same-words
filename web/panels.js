@@ -1,9 +1,13 @@
+import { english, languages, t, title } from "./locale.js";
+
 const panel = document.getElementById("panel");
 const body = document.getElementById("panel-body");
 const close = () => panel.close();
 panel.querySelector(".close").onclick = close;
 panel.onclick = event => { if (event.target === panel) close(); };
-export const labels = {
+export const labels = english ? {
+  neutral: "Neutral", happy: "Happy", sad: "Sad", afraid: "Afraid", angry: "Angry"
+} : {
   neutral: "सहज", happy: "खुशी", sad: "उदासी", afraid: "डर", angry: "गुस्सा"
 };
 
@@ -44,12 +48,16 @@ export function setPortrait(image, slot) {
 
 export function help() {
   const steps = node("ol", "instructions");
-  for (const instruction of [
+  for (const instruction of english ? [
+    "Read the witness clue. All three suspects say the same words.",
+    "Play each voice and tag the emotion you hear. Use keys 1, 2 and 3 to replay the clips.",
+    "Tap the portrait that best fits the clue, then accuse. For a harder round, try a language you don’t speak."
+  ] : [
     "गवाह का सुराग पढ़ें। तीनों के शब्द एक हैं, लेकिन अंदाज़ अलग है।",
     "हर आवाज़ सुनें और उसमें जो भावना सुनाई दे, उसे चुनें।",
     "जिसकी आवाज़ सुराग से मिलती है, उसकी तस्वीर चुनें और अपना फ़ैसला दर्ज करें।"
   ]) steps.append(node("li", "", instruction));
-  show("help-panel", "कैसे खेलें", steps, action("समझ गया", "pill primary"));
+  show("help-panel", t("कैसे खेलें", "How to play"), steps, action(t("समझ गया", "Got it"), "pill primary"));
 }
 
 export function gallery(cases, current, results, choose) {
@@ -58,15 +66,35 @@ export function gallery(cases, current, results, choose) {
     const card = action("", "case-tile", () => { if (item.id !== current) choose(item.id); });
     const art = node("span", "art");
     setArt(art, item.scene);
-    card.append(art, node("span", "tile-title", item.title));
+    card.append(art, node("span", "tile-title", title(item)));
     if (results[item.id]) card.append(icon("check"));
     if (item.id === current) card.setAttribute("aria-current", "true");
     card.style.setProperty("--delay", index * .035 + "s");
-    const completed = results[item.id] ? ", पूरा" : "";
-    card.setAttribute("aria-label", item.title + completed);
+    const completed = results[item.id] ? t(", पूरा", ", completed") : "";
+    card.setAttribute("aria-label", title(item) + completed);
     grid.append(card);
   }
-  show("cases-panel", "सभी मामले", grid);
+  show("cases-panel", t("सभी मामले", "All cases"), grid);
+}
+
+export function spokenMenu(choices, current, results, select) {
+  const intro = node("p", "foreign", t(
+    title(choices[0]) + " का सुराग हिन्दी में रहेगा। ऐसी भाषा में सुनें जो आप नहीं जानते।",
+    "Try “" + title(choices[0]) + "” in a language you don’t speak. The clue stays in English."
+  ));
+  const list = node("div", "languages");
+  for (const [i, item] of choices.entries()) {
+    const [native, name] = languages[item.lang];
+    const button = action("", "variant", () => { if (item.id !== current) select(item.id); });
+    const script = node("span", "", native);
+    script.lang = item.lang;
+    button.append(script, node("small", "", name));
+    if (item.id === current) button.setAttribute("aria-current", "true");
+    if (results[item.id]) button.append(icon("check"));
+    button.style.setProperty("--delay", i * .035 + "s");
+    list.append(button);
+  }
+  show("spoken-panel", t("भाषा बदलकर सुनें", "Foreign ear"), intro, list);
 }
 
 const faces = {
@@ -87,19 +115,19 @@ export function tagVoice(id, options, selected, choose) {
     if (selected === value) choice.append(icon("check"));
     list.append(choice);
   }
-  show("tag-panel", "आवाज़ " + id + " में क्या सुना?", list);
+  show("tag-panel", t("आवाज़ " + id + " में क्या सुना?", "How did " + id + " sound?"), list);
 }
 
 export function verdict(data, result, next) {
   const hero = node("div", "spotlight");
   const image = node("span", "portrait");
   setPortrait(image, data.suspects.find(v => v.id === result.culprit).portrait);
-  hero.append(image, node("p", "", "असली गुनहगार"), node("strong", "", result.culprit),
-    node("p", "", "आपने चुना " + result.accused));
-  const summary = node("p", "matched", "आपने 3 में से " + result.matched + " भाव सही पहचाने।");
+  hero.append(image, node("p", "", t("असली गुनहगार", "The culprit")), node("strong", "", result.culprit),
+    node("p", "", t("आपने चुना ", "You chose ") + result.accused));
+  const summary = node("p", "matched", t("आपने 3 में से " + result.matched + " भाव सही पहचाने।", "You matched " + result.matched + " of 3 emotions."));
   const table = node("table", "comparison");
   const head = table.createTHead().insertRow();
-  for (const label of ["आवाज़", "आपने सुना", "दिया गया भाव"]) head.append(node("th", "", label));
+  for (const label of english ? ["Voice", "You heard", "Intended"] : ["आवाज़", "आपने सुना", "दिया गया भाव"]) head.append(node("th", "", label));
   const rows = table.createTBody();
   for (const {id} of data.suspects) {
     const row = rows.insertRow();
@@ -109,8 +137,8 @@ export function verdict(data, result, next) {
     actual.textContent = labels[result.intended[id]];
     if (result.intended[id] === result.perceived[id]) actual.append(icon("check"));
   }
-  const advance = action(next ? "अगला मामला" : "सभी मामले देखें", "pill primary", next ||
+  const advance = action(next ? t("अगला मामला", "Next case") : t("सभी मामले देखें", "All cases"), "pill primary", next ||
     (() => document.getElementById("cases").click()));
   advance.append(icon("arrow"));
-  show("reveal", result.correct ? "सही पहचाना!" : "इस बार चूक गए", hero, summary, table, advance);
+  show("reveal", result.correct ? t("सही पहचाना!", "Case solved!") : t("इस बार चूक गए", "Not this time"), hero, summary, table, advance);
 }
