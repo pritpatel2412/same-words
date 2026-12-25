@@ -32,10 +32,23 @@ def entry() -> dict:
 
 def test_public_case_omits_reveal_and_renderer_fields(entry: dict) -> None:
     response = public_case(entry)
-    assert set(response) == {"id", "lang", "title", "story", "sentence", "evidence", "options", "suspects"}
-    assert all(set(suspect) == {"id", "audio_url"} for suspect in response["suspects"])
+    assert set(response) == {"id", "lang", "title", "story", "scene", "sentence", "evidence", "options", "suspects"}
+    assert all(set(suspect) == {"id", "audio_url", "portrait"} for suspect in response["suspects"])
     for hidden in ("culprit", "target_delivery", "prism", "features", "a_test"):
         assert hidden not in json.dumps(response)
+
+
+def test_portraits_follow_voices_without_exposing_the_answer(entry: dict) -> None:
+    before = public_case(entry)["suspects"]
+    assert {person["portrait"] for person in before} == {0, 1, 2}
+    first, second, _ = entry["case"]["suspects"]
+    first["speaker"], second["speaker"] = second["speaker"], first["speaker"]
+    rotated = public_case(entry)["suspects"]
+    assert rotated[0]["portrait"] == before[1]["portrait"]
+    assert rotated[1]["portrait"] == before[0]["portrait"]
+    first["delivery"], second["delivery"] = second["delivery"], first["delivery"]
+    entry["case"]["culprit"] = "A"
+    assert public_case(entry)["suspects"] == rotated
 
 
 def test_unapproved_cases_require_explicit_local_review(
@@ -60,6 +73,7 @@ def test_first_guess_is_preserved_even_on_retry(tmp_path: Path, entry: dict) -> 
     result = record_guess(db, guess, entry)
     assert result["culprit"] == "B"
     assert not result["correct"]
+    assert result["matched"] == 3
     corrected = guess.model_copy(update={"suspect": "B"})
     assert record_guess(db, corrected, entry) == result
 

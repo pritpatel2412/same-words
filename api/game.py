@@ -10,6 +10,8 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from api.scenes import scene_for
+from pipeline.cases import SPEAKERS
 from pipeline.config import DATA, ROOT
 from pipeline.schema import EMOTIONS, SUSPECTS, Delivery, SuspectId
 
@@ -52,16 +54,23 @@ def find_case(case_id: str) -> dict:
 
 def public_case(entry: dict) -> dict:
     case = entry["case"]
+    scene = scene_for(case)
+    # Keep visual identities stable when the speaker rotation changes.
+    speakers = sorted({person["speaker"] for person in case["suspects"]})
+    cast = SPEAKERS if set(speakers) == set(SPEAKERS) else speakers
+    portraits = {person["id"]: cast.index(person["speaker"]) for person in case["suspects"]}
     return {
         "id": case["id"],
         "lang": case["lang"],
-        "title": case["title"],
-        "story": case["story"],
+        "title": scene.title,
+        "story": scene.story,
+        "scene": scene.tile,
         "sentence": case["sentence"],
         "evidence": case["evidence"],
         "options": list(EMOTIONS),
         "suspects": [
-            {"id": suspect, "audio_url": f"/api/voice/{entry['audio'][suspect]['file']}"}
+            {"id": suspect, "portrait": portraits[suspect],
+             "audio_url": f"/api/voice/{entry['audio'][suspect]['file']}"}
             for suspect in SUSPECTS
         ],
     }
@@ -93,12 +102,15 @@ def record_guess(database: Path, guess: Guess, entry: dict) -> dict:
             "SELECT accused, perceived, correct, culprit, intended FROM game_guesses WHERE session = ? AND case_id = ?",
             (session, case["id"]),
         ).fetchone()
+    intended = json.loads(saved_intended)
+    perceived = json.loads(saved_labels)
     return {
         "culprit": culprit,
         "accused": accused,
         "correct": bool(correct),
-        "intended": json.loads(saved_intended),
-        "perceived": json.loads(saved_labels),
+        "intended": intended,
+        "perceived": perceived,
+        "matched": sum(perceived[key] == intended[key] for key in SUSPECTS),
     }
 
 
@@ -108,8 +120,13 @@ def game_page() -> FileResponse:
 
 
 @router.get("/api/cases")
-def list_cases() -> list[dict[str, str]]:
-    return [{"id": entry["case"]["id"], "title": entry["case"]["title"]} for entry in available_cases()]
+def list_cases() -> list[dict]:
+    result = []
+    for entry in available_cases():
+        case = entry["case"]
+        scene = scene_for(case)
+        result.append({"id": case["id"], "title": scene.title, "scene": scene.tile})
+    return result
 
 
 @router.get("/api/cases/{case_id}")
