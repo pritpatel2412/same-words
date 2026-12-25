@@ -103,6 +103,7 @@ export function playerGroup(all, onHeard, onError) {
   };
   function attach(card, { id, audio_url }) {
     const audio = new Audio();
+    audio.datasetSuspect = id;
     const index = tracks.push(audio) - 1;
     const button = card.querySelector(".play");
     const range = card.querySelector("input[type=range]");
@@ -158,5 +159,16 @@ export function playerGroup(all, onHeard, onError) {
       audio.load();
     });
   }
-  return { attach, stop, destroy() { stop(); lifetime.abort(); } };
+  return {
+    attach, stop,
+    playOnly(id) {
+      const target = tracks.find(track => track.datasetSuspect === id);
+      if (!target) return false;
+      const wasPlaying = !target.paused;
+      stop();
+      if (!wasPlaying) start(target, true);
+      return !wasPlaying;
+    },
+    destroy() { stop(); lifetime.abort(); }
+  };
 }

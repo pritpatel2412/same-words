@@ -1,27 +1,99 @@
-import { languages } from "./locale.js";
+import { languages } from "./locale.js?v=10";
+
 const el = id => document.getElementById(id);
 const voice = el("voice");
 const language = el("language");
 const pct = n => (100 * n).toFixed(1) + "%";
 const interval = m => m.interval ? m.interval.map(pct).join(" – ") : "—";
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const emotions = ["neutral", "happy", "sad", "afraid", "angry"];
 let latest = 0;
+let currentReport = null;
 
+function download(name, type, body) {
+  const url = URL.createObjectURL(new Blob([body], { type }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+
+function renderRecall(matrix) {
+  const chart = el("recall-chart");
+  chart.replaceChildren();
+  for (const mood of emotions) {
+    const m = matrix[mood];
+    const row = document.createElement("div");
+    row.className = "recall-row";
+    const name = Object.assign(document.createElement("span"), { className: "name", textContent: mood });
+    const whisker = document.createElement("div");
+    whisker.className = "whisker";
+    const rail = Object.assign(document.createElement("div"), { className: "rail" });
+    rail.append(Object.assign(document.createElement("i"), { className: "chance" }));
+    if (m.n && m.interval) {
+      const [lo, hi] = m.interval;
+      const band = Object.assign(document.createElement("span"), { className: "band" });
+      band.style.left = (lo * 100).toFixed(2) + "%";
+      band.style.width = Math.max(1.2, (hi - lo) * 100).toFixed(2) + "%";
+      const dot = Object.assign(document.createElement("span"), { className: "dot" });
+      dot.style.left = ((m.hits / m.n) * 100).toFixed(2) + "%";
+      rail.append(band, dot);
+    }
+    whisker.append(rail);
+    const val = Object.assign(document.createElement("span"), { className: "recall-val" });
+    if (m.n) {
+      val.innerHTML = `<b>${pct(m.hits / m.n)}</b> · n=${m.n}${m.early ? " *" : ""}`;
+    } else {
+      val.textContent = "— · n=0";
+    }
+    row.append(name, whisker, val);
+    chart.append(row);
+  }
+}
+
+function drawRing(target, ratio, chance) {
+  const r = 34, c = 2 * Math.PI * r;
+  const val = Math.max(0, Math.min(1, ratio || 0));
+  const ang = chance * 2 * Math.PI - Math.PI / 2;
+  const tx = 42 + Math.cos(ang) * r, ty = 42 + Math.sin(ang) * r;
+  const ox = 42 + Math.cos(ang) * (r + 6), oy = 42 + Math.sin(ang) * (r + 6);
+  const arc = val > 0
+    ? `<circle cx="42" cy="42" r="${r}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(val * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 42 42)"/>`
+    : "";
+  target.innerHTML = `<svg viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="${r}" fill="none" stroke="#222" stroke-width="7"/>
+    ${arc}
+    <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#09f" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`;
+}
 function render(report) {
+  currentReport = report;
+  el("export-json").disabled = el("export-csv").disabled = false;
   for (const lang of report.languages) {
     if (![...language.options].some(o => o.value === lang)) {
       language.add(new Option(languages[lang]?.[1] || lang, lang));
     }
   }
   const sessions = report.players + (report.players === 1 ? " session" : " sessions");
-  el("sample").textContent = sessions + " · " + report.guesses + (report.guesses === 1 ? " first guess" : " first guesses");
-  for (const name of ["solved", "match"]) {
+  el("sample").textContent = sessions + " · " + report.guesses + (report.guesses === 1 ? " guess" : " guesses") + (report.guesses < 20 ? " · early signal" : "");
+  for (const [name, chance] of [["solved", 1 / 3], ["match", 0.2]]) {
     const m = report[name];
     el(name).textContent = m.n ? pct(m.hits / m.n) : "—";
-    el(name + "-ci").textContent = m.hits + " / " + m.n + " · 95% CI " + interval(m);
+    drawRing(el(name + "-ring"), m.n ? m.hits / m.n : 0, chance);
+    el(name + "-ci").textContent = `${m.hits}/${m.n} · CI ${interval(m)}`;
+  }
+  const top = (report.top_confusions || [])[0];
+  if (top) {
+    el("spot-title").textContent = "Most confused pair";
+    el("spot-value").textContent = `${cap(top.intended)} → ${cap(top.heard)}`;
+    el("spot-note").textContent = `${top.count} of ${top.total} (${pct(top.count / top.total)})${top.total < 20 ? " · early signal" : ""}`;
+  } else {
+    el("spot-title").textContent = "Status";
+    el("spot-value").textContent = report.guesses ? "No confusions yet" : "Awaiting players";
+    el("spot-note").textContent = report.guesses ? "Every recorded label matched its intended emotion so far." : "Play one round to populate this matrix.";
   }
   const rows = document.querySelector("tbody");
   rows.replaceChildren();
+  const readout = el("cell-readout");
   for (const label of emotions) {
     const row = rows.insertRow();
     const title = document.createElement("th");
@@ -32,19 +104,44 @@ function render(report) {
     for (const heard of emotions) {
       const count = m.counts[heard];
       const cell = row.insertCell();
+      cell.className = "cell" + (label === heard ? " diag" : "");
+      cell.tabIndex = 0;
       cell.textContent = m.n ? count : "—";
       if (m.n && count > 0) {
-        cell.style.setProperty("--level", (.13 + .87 * count / m.n).toFixed(3));
-        cell.title = label + " → " + heard + ", " + count + " of " + m.n;
+        cell.style.setProperty("--level", (.14 + .86 * count / m.n).toFixed(3));
       }
-      if (count < 20 && m.n) cell.setAttribute("aria-label", count + ", early signal");
+      const inspect = () => {
+        readout.textContent = m.n
+          ? `${cap(label)} → ${cap(heard)}: ${count}/${m.n} (${pct(count / m.n)})${m.n < 20 ? " · early signal" : ""}`
+          : `${cap(label)} → ${cap(heard)}: no observations yet`;
+      };
+      cell.onmouseenter = cell.onfocus = cell.onclick = inspect;
     }
-    row.insertCell().textContent = m.n;
-    row.insertCell().textContent = interval(m);
+    const nCell = row.insertCell();
+    nCell.className = "stat";
+    nCell.textContent = m.n;
+    const ciCell = row.insertCell();
+    ciCell.className = "stat";
+    ciCell.textContent = interval(m);
   }
-  el("empty").textContent = report.guesses ? "Counts below 20 are early signals." : "No player guesses yet. Play a case to contribute the first three labels.";
+  renderRecall(report.matrix);
+  el("empty").textContent = report.guesses ? "* Counts below 20 are early signals." : "No player guesses yet. Play a case to contribute the first three blind labels.";
   el("report").hidden = false;
 }
+
+el("export-json").onclick = () => {
+  if (currentReport) download("same-words-report.json", "application/json", JSON.stringify(currentReport, null, 2));
+};
+el("export-csv").onclick = () => {
+  if (!currentReport) return;
+  const header = ["intended", ...emotions, "n", "ci_low", "ci_high"].join(",");
+  const lines = emotions.map(mood => {
+    const m = currentReport.matrix[mood];
+    const [lo, hi] = m.interval || ["", ""];
+    return [mood, ...emotions.map(h => m.counts[h]), m.n, lo === "" ? "" : lo.toFixed(4), hi === "" ? "" : hi.toFixed(4)].join(",");
+  });
+  download("same-words-matrix.csv", "text/csv", [header, ...lines].join("\n") + "\n");
+};
 
 async function load() {
   const request = ++latest;
@@ -52,7 +149,7 @@ async function load() {
   if (voice.value) params.set("speaker", voice.value);
   if (language.value) params.set("language", language.value);
   try {
-    const response = await fetch("/api/report?" + params, {cache: "no-store"});
+    const response = await fetch("/api/report?" + params, { cache: "no-store" });
     if (!response.ok) throw new Error();
     const data = await response.json();
     if (latest === request) render(data);

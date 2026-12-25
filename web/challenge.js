@@ -1,6 +1,6 @@
-import { gujarati, t, ui } from "./locale.js?v=6";
-import { node, show } from "./panels.js?v=6";
-import { paintScore } from "./score-art.js?v=6";
+import { gujarati, t, ui } from "./locale.js?v=10";
+import { node, show } from "./panels.js?v=10";
+import { paintScore } from "./score-art.js?v=10";
 
 const requested = new URLSearchParams(location.search).get("play") || "";
 const ids = /^c\d{2}(\.c\d{2}){0,98}$/.test(requested) ? [...new Set(requested.split("."))] : [];

@@ -3,48 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <meta name="theme-color" content="#090909">
   <title>Can listeners hear an AI voice’s emotion? | Same Words report</title>
   <meta name="description" content="See anonymous first guesses in Same Words. Compare the intended emotion in AI-generated speech with what listeners heard, by spoken language and voice.">
   <link rel="canonical" href="https://same-words-ten.vercel.app/report">
   <link rel="stylesheet" href="/assets/game.css?v=2">
-  <link rel="stylesheet" href="/assets/report.css">
-  <script type="module" src="/assets/report.js"></script>
+  <link rel="stylesheet" href="/assets/shell.css?v=10">
+  <link rel="stylesheet" href="/assets/report.css?v=10">
+  <script type="module" src="/assets/report.js?v=11"></script>
 </head>
 <body>
-  <header class="mast wrap">
-    <a class="brand" href="/"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Same Words</a>
-    <a href="/" class="pill primary">Play a case ↗</a>
+  <header class="mast">
+    <a class="brand" href="/" lang="en">
+      <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      Same Words
+    </a>
+    <div class="tabs" role="navigation" aria-label="Primary">
+      <a href="/">Play</a>
+      <a href="/ranks">Ranks</a>
+      <a href="/report" aria-current="page">Report</a>
+      <a href="/lab">Lab</a>
+    </div>
+    <nav aria-label="Actions">
+      <a href="/" class="pill primary">Play a case</a>
+    </nav>
   </header>
   <main class="wrap">
-    <h1>What did you hear?</h1>
-    <p class="deck">The suspects say identical words. Compare the emotion requested from the AI with what players heard in each voice.</p>
-    <div class="filters">
-      <label>Spoken language<select id="language"><option value="">All languages</option></select></label>
-      <label>Voice<select id="voice">
-        <option value="">All voices</option><option value="0">Voice 1</option><option value="1">Voice 2</option><option value="2">Voice 3</option>
-      </select></label>
+    <h1>Heard vs. intended.</h1>
+    <p class="deck">Blind first guesses across identical, Prism-neutral lines.</p>
+    <div class="toolbar">
+      <div class="filters">
+        <label>Spoken language<select id="language"><option value="">All languages</option></select></label>
+        <label>Voice<select id="voice">
+          <option value="">All voices</option><option value="0">Voice 1</option><option value="1">Voice 2</option><option value="2">Voice 3</option>
+        </select></label>
+      </div>
+      <div class="exports">
+        <button type="button" class="pill" id="export-json" disabled>Export JSON</button>
+        <button type="button" class="pill" id="export-csv" disabled>Export CSV</button>
+      </div>
     </div>
     <p id="sample" role="status">Loading anonymous results…</p>
     <div id="report" hidden>
       <div class="numbers">
-        <article><h2>Cases solved</h2><strong id="solved"></strong><p id="solved-ci"></p></article>
-        <article><h2>Emotion matches</h2><strong id="match"></strong><p id="match-ci"></p></article>
+        <article class="kpi kpi-ring">
+          <div class="ring-wrap" id="solved-ring" aria-hidden="true"></div>
+          <div>
+            <h2>Cases solved</h2>
+            <strong id="solved">—</strong>
+            <p id="solved-ci"></p>
+            <small>Blue tick = 33.3% chance</small>
+          </div>
+        </article>
+        <article class="kpi kpi-ring">
+          <div class="ring-wrap" id="match-ring" aria-hidden="true"></div>
+          <div>
+            <h2>Emotion matches</h2>
+            <strong id="match">—</strong>
+            <p id="match-ci"></p>
+            <small>Blue tick = 20% chance</small>
+          </div>
+        </article>
+        <article class="kpi kpi-spot">
+          <h2 id="spot-title">Top confusion</h2>
+          <strong id="spot-value">—</strong>
+          <p id="spot-note"></p>
+        </article>
       </div>
-      <h2>Intended vs. heard</h2>
-      <p>Each row is an intended emotion. Read across to see what listeners chose. The diagonal counts matches.</p>
-      <div class="matrix" tabindex="0" role="region" aria-label="Emotion counts by intended and perceived delivery">
-        <table><thead><tr><th>Intended ↓<br>Heard →</th><th>Neutral</th><th>Happy</th><th>Sad</th><th>Afraid</th><th>Angry</th><th>n</th><th>95% interval</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p id="empty"></p>
+      <section class="panel-block">
+        <div class="block-head">
+          <h2>Confusion matrix</h2>
+          <span class="cell-readout" id="cell-readout" aria-live="polite">Tap a cell</span>
+        </div>
+        <div class="matrix" tabindex="0" role="region" aria-label="Emotion counts by intended and perceived delivery">
+          <table>
+            <thead><tr><th>Intended ↓<br>Heard →</th><th>Neutral</th><th>Happy</th><th>Sad</th><th>Afraid</th><th>Angry</th><th>n</th><th>95% CI</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="empty"></p>
+      </section>
+      <section class="panel-block">
+        <h2>Recall · 95% Wilson CI</h2>
+        <div id="recall-chart" class="recall-chart"></div>
+      </section>
     </div>
-    <section>
-      <h2>How to read the results</h2>
-      <p>One browser session can contribute its first guess in each round. Each guess includes three emotion labels. The voice filter narrows the emotion labels only. Voice numbers stay with the speakers as they move between portraits A, B and C.</p>
-      <p>Intervals use the 95% Wilson method. A dash means no observations. Counts below 20 are early signals. Listeners can play multiple rounds, so treat these intervals as descriptive. Review sessions are excluded.</p>
-    </section>
+    <details class="method-toggle">
+      <summary>Methodology</summary>
+      <p>First guess per browser session per round (3 blind labels). Speakers rotate across A, B and C. Intervals use 95% Wilson; n &lt; 20 = early signal. Review sessions excluded.</p>
+    </details>
   </main>
 </body>
 </html>

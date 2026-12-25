@@ -13,8 +13,9 @@
   <link rel="stylesheet" href="/assets/voices.css?v=2">
   <link rel="stylesheet" href="/assets/dialogs.css?v=2">
   <link rel="stylesheet" href="/assets/languages.css?v=4">
-  <link rel="stylesheet" href="/assets/share.css?v=6">
-  <script src="/assets/game.js?v=6" type="module"></script>
+  <link rel="stylesheet" href="/assets/share.css?v=7">
+  <link rel="stylesheet" href="/assets/shell.css?v=10">
+  <script src="/assets/game.js?v=10" type="module"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -44,10 +45,16 @@
     <symbol id="i-tag" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 10h.1m7.8 0h.1m-8 4q4 5 8 0"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
   </svg>
-  <header class="mast wrap">
-    <div class="brand" lang="en">
+  <header class="mast">
+    <a class="brand" href="/" lang="en">
       <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       Same Words
+    </a>
+    <div class="tabs" role="navigation" aria-label="Primary">
+      <a href="/" aria-current="page" id="nav-play">खेलें</a>
+      <a href="/ranks" id="nav-ranks">रैंक</a>
+      <a href="/report" id="nav-report">रिपोर्ट</a>
+      <a href="/lab" id="nav-lab">लैब</a>
     </div>
     <nav aria-label="खेल">
       <select id="interface" aria-label="खेल की भाषा" disabled>
@@ -63,7 +70,7 @@
       </button>
     </nav>
   </header>
-  <main class="wrap">
+  <main class="wrap wrap-top">
     <div id="load" role="status">मामला खुल रहा है…</div>
     <button id="retry" class="pill" hidden>फिर कोशिश करें</button>
     <div id="invitation" class="invitation" hidden><span></span><a href="/"></a></div>
@@ -79,6 +86,12 @@
           <h1 id="case-title" tabindex="-1"></h1>
           <p id="case-story"></p>
           <p class="clue"><svg aria-hidden="true"><use href="#i-clue"/></svg><span id="evidence"></span></p>
+          <div class="scene-chips">
+            <span class="meta-chip" id="chip-words"></span>
+            <span class="meta-chip" id="chip-blind"></span>
+            <a class="meta-chip" id="chip-lab" href="/lab"></a>
+            <a class="meta-chip handle-chip" id="chip-handle" href="/ranks" hidden></a>
+          </div>
         </div>
       </article>
       <section class="lineup" aria-label="तीनों संदिग्धों का बयान">
@@ -119,6 +132,8 @@
     <article class="voice">
       <label class="identity">
         <input type="radio" name="suspect">
+        <span class="keycap" aria-hidden="true"></span>
+        <span class="heard-badge" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
         <span class="portrait" aria-hidden="true"></span>
         <span class="identity-label">संदिग्ध <b></b></span>
         <span class="choice"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
@@ -131,11 +146,7 @@
         </div>
         <time>–:––</time>
       </div>
-      <button class="tag" aria-haspopup="dialog" type="button">
-        <svg aria-hidden="true"><use href="#i-tag"/></svg>
-        <span>भावना चुनें</span>
-        <svg aria-hidden="true"><use href="#i-down"/></svg>
-      </button>
+      <div class="inline-tags" role="group"></div>
     </article>
   </template>
   <dialog id="panel" aria-labelledby="panel-title">

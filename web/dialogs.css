@@ -103,8 +103,9 @@ dialog .primary { width: 100%; margin-top: 24px; }
 .matched { font-size: 17px; font-weight: 500; margin: 24px 0 10px; }
 .comparison { width: 100%; border-collapse: collapse; text-align: left; }
 .comparison th { color: var(--muted); font-weight: 400; font-size: 14px; }
-.comparison th, .comparison td { border-bottom: 1px solid var(--line); padding: 9px 0; }
-.comparison td:first-child { font-weight: 600; }
+.comparison th, .comparison td { border-bottom: 1px solid var(--line); padding: 9px 4px; vertical-align: middle; }
+.comparison td:first-child { font-weight: 600; width: 42px; }
+.comparison td:last-child { width: 42px; text-align: right; }
 .comparison svg { width: 16px; height: 16px; vertical-align: middle; margin-left: 8px; }
 .comparison tbody tr { animation: arrive .38s var(--ease) .18s backwards; }
 .comparison tbody tr:nth-child(2) { animation-delay: .25s; }

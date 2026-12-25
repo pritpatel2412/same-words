@@ -52,7 +52,7 @@ svg {
 .mast, nav, .brand, .signal, .case-count, #segments, .clue,
 .statement, .decision, .pill, .help, .direction { display: flex; align-items: center; }
 .mast, .statement, .decision { justify-content: space-between; }
-.mast { min-height: 56px; margin-block: 12px 20px; }
+.mast { min-height: 56px; margin-block: 0; }
 .brand { font-size: 22px; font-weight: 700; letter-spacing: -.05em; gap: 10px; }
 .signal { height: 30px; gap: 2px; }
 .signal i { width: 3px; height: 8px; border-radius: 5px; background: currentColor; }

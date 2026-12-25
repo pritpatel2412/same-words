@@ -85,9 +85,17 @@ export function setupLocale() {
   $("#shared").textContent = t("तीनों का बयान", "Shared statement", "ત્રણેનું એક જ નિવેદન");
   $("#listen-all span").textContent = t("सभी सुनें", "Play all", "બધા સાંભળો");
   $(".close").setAttribute("aria-label", t("बंद करें", "Close", "બંધ કરો"));
-  $("#consent").textContent = t("आवाज़ें एआई से बनी हैं। आपके गुमनाम जवाब शोध के लिए सहेजे जाते हैं।",
-    "AI-generated voices. Anonymous guesses are saved for research.",
-    "અવાજો એઆઈથી બનાવ્યા છે. સંશોધન માટે તમારા જવાબો ઓળખ વિના સાચવવામાં આવે છે.");
+  $("#nav-play").textContent = t("खेलें", "Play", "રમો");
+  $("#nav-ranks").textContent = t("रैंक", "Ranks", "રેન્ક");
+  $("#nav-report").textContent = t("रिपोर्ट", "Report", "અહેવાલ");
+  $("#nav-lab").textContent = t("लैब", "Lab", "લૅબ");
+  $("#chip-words").textContent = t("तटस्थ पाठ", "Neutral text", "તટસ્થ લખાણ");
+  $("#chip-blind").textContent = t("3 आवाज़ें", "3 voices", "૩ અવાજ");
+  $("#chip-lab").textContent = t("लैब →", "Lab →", "લૅબ →");
+  $("#report").textContent = t("सुनने की रिपोर्ट", "Perception report", "શ્રવણ અહેવાલ");
+  $("#consent").textContent = t("आवाज़ें एआई · गुमनाम जवाब",
+    "AI voices · anonymous guesses",
+    "એઆઈ અવાજો · અનામી જવાબો");
 }
 
 export function switchLanguage(value, inventory, currentBase) {

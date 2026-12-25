@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#090909">
+  <title>Global Ranks · Same Words</title>
+  <link rel="stylesheet" href="/assets/game.css?v=2">
+  <link rel="stylesheet" href="/assets/shell.css?v=10">
+  <link rel="stylesheet" href="/assets/ranks.css?v=11">
+  <script type="module" src="/assets/ranks.js?v=10"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="/" lang="en">
+      <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      Same Words
+    </a>
+    <div class="tabs" role="navigation" aria-label="Primary">
+      <a href="/">Play</a>
+      <a href="/ranks" aria-current="page">Ranks</a>
+      <a href="/report">Report</a>
+      <a href="/lab">Lab</a>
+    </div>
+    <nav aria-label="Actions">
+      <a href="/" class="pill primary">Play now</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="ranks-hero">
+      <div>
+        <h1>Top ears.</h1>
+        <p class="deck" id="board-meta">Anonymous codenames · first guesses only.</p>
+      </div>
+      <div class="you-card" id="you-card">
+        <div class="you-avatar" id="you-avatar" aria-hidden="true"></div>
+        <div class="you-info">
+          <small>Your codename</small>
+          <strong id="you-handle">—</strong>
+          <span id="you-rank">Unranked</span>
+        </div>
+        <button type="button" class="pill reroll" id="reroll" aria-label="Reroll funny codename">Reroll</button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="seg" id="sort-tabs" role="tablist" aria-label="Sort leaderboard">
+        <button type="button" role="tab" data-sort="score" aria-selected="true">Score</button>
+        <button type="button" role="tab" data-sort="ear" aria-selected="false">Ear %</button>
+        <button type="button" role="tab" data-sort="solved" aria-selected="false">Solved</button>
+        <button type="button" role="tab" data-sort="streak" aria-selected="false">Streak</button>
+        <button type="button" role="tab" data-sort="languages" aria-selected="false">Langs</button>
+      </div>
+      <div class="seg" id="min-tabs" role="tablist" aria-label="Minimum rounds">
+        <button type="button" role="tab" data-min="1" aria-selected="true">All</button>
+        <button type="button" role="tab" data-min="3" aria-selected="false">3+ rounds</button>
+      </div>
+    </div>
+
+    <section class="podium" id="podium" aria-label="Top three players"></section>
+
+    <section class="board-wrap" aria-label="Rankings table">
+      <div id="board-rows" class="board-rows"></div>
+      <div id="board-empty" class="board-empty" hidden>
+        <p><strong>#1 is wide open.</strong></p>
+        <a href="/" class="pill primary">Claim the crown →</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,8 +1,8 @@
 import "./motion.js";
-import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=6";
-import { caseList, initialCase, wireScore } from "./challenge.js?v=6";
-import { playerGroup } from "./playback.js?v=4";
-import { gallery, help, labels, setArt, setPortrait, spokenMenu, tagVoice, verdict } from "./panels.js?v=6";
+import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=10";
+import { caseList, initialCase, wireScore } from "./challenge.js?v=10";
+import { playerGroup } from "./playback.js?v=7";
+import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=10";
 
 const byId = id => document.getElementById(id);
 const form = byId("guess-form");
@@ -35,27 +35,29 @@ function guide() {
   button.classList.toggle("ready", Boolean(ready));
   button.querySelector("span").textContent = done ? t("नतीजा देखें", "See verdict", "પરિણામ જુઓ") : t("फ़ैसला दर्ज करें", "Accuse", "નિર્ણય આપો");
   document.querySelectorAll(".steps i").forEach((dot, i) => dot.classList.toggle("done", i < count));
-  byId("direction").textContent = done ? t("आपका फ़ैसला दर्ज हो गया है।", "Your verdict is in.", "તમારો નિર્ણય નોંધાયો છે.")
-    : ready ? t("आपने संदिग्ध " + chosen + " को चुना है।", "You chose suspect " + chosen + ".", "તમે " + chosen + " પસંદ કર્યું છે.")
-    : count === 3 ? t("संदिग्ध चुनने के लिए तस्वीर पर टैप करें।", "Tap a portrait to choose a suspect.", "શંકાસ્પદ વ્યક્તિ પસંદ કરવા ફોટો પર ટૅપ કરો.")
-    : count ? t("अभी " + (3 - count) + " आवाज़ों के भाव चुनने हैं।", count + " of 3 voices tagged.", "૩માંથી " + count + " અવાજના ભાવ પસંદ કર્યા.")
-    : t("तीनों आवाज़ें सुनें और उनकी भावनाएँ चुनें।", "Listen and tag each voice with the emotion you hear.", "દરેક અવાજ સાંભળો અને તેનો ભાવ પસંદ કરો.");
+  byId("direction").textContent = done ? t("फ़ैसला दर्ज", "Verdict saved", "નિર્ણય નોંધાયો")
+    : ready ? t(chosen + " चुना · तैयार", "Pick " + chosen + " · ready", chosen + " પસંદ · તૈયાર")
+    : count === 3 ? t("3/3 भाव · तस्वीर चुनें", "3/3 tagged · pick portrait", "૩/૩ ભાવ · ફોટો પસંદ કરો")
+    : count ? `${count}/3 ` + t("भाव चुने", "tagged", "ભાવ")
+    : t("सुनें → भाव चुनें → चुनें", "Listen → tag → accuse", "સાંભળો → ભાવ → પસંદ કરો");
 }
 function lock(locked) {
-  for (const el of voices.querySelectorAll(".tag, input[type=radio]")) el.disabled = locked;
+  for (const el of voices.querySelectorAll(".mood-chip, input[type=radio]")) el.disabled = locked;
 }
-function showTag(tag, id) {
+function syncChips(group, id) {
   const value = tags[id];
-  tag.setAttribute("aria-label", t("आवाज़ " + id + " की भावना " + (labels[value] || "चुनें"), "Voice " + id + ", " + (labels[value] || "choose emotion"), "અવાજ " + id + ", " + (labels[value] || "ભાવ પસંદ કરો")));
-  if (!value) { tag.querySelector("span").textContent = t("भावना चुनें", "Choose emotion", "ભાવ પસંદ કરો"); return; }
-  tag.querySelector("span").textContent = labels[value];
-  tag.querySelector("use").setAttribute("href", "#i-check");
-  tag.classList.add("filled");
+  group.setAttribute("aria-label", t("आवाज़ " + id + " की भावना", "Emotion for voice " + id, "અવાજ " + id + " નો ભાવ"));
+  for (const chip of group.querySelectorAll(".mood-chip")) {
+    chip.setAttribute("aria-pressed", String(chip.dataset.mood === value));
+  }
 }
 function voiceCard(suspect, index) {
   const {id, portrait} = suspect;
   const card = byId("voice-card").content.firstElementChild.cloneNode(true);
+  card.dataset.suspect = id;
   card.style.setProperty("--delay", .09 + .07 * index + "s");
+  card.querySelector(".keycap").textContent = String(index + 1);
+  card.querySelector(".heard-badge").append(t("सुना", "Heard", "સાંભળ્યું"));
   setPortrait(card.querySelector(".portrait"), portrait);
   card.querySelector(".identity-label").firstChild.textContent = t("संदिग्ध ", "Suspect ", "શંકાસ્પદ ");
   card.querySelector("b").textContent = id;
@@ -63,21 +65,31 @@ function voiceCard(suspect, index) {
   radio.value = id;
   radio.checked = results[data.id]?.accused === id;
   radio.onchange = guide;
-  const tag = card.querySelector(".tag");
-  showTag(tag, id);
-  tag.onclick = () => {
-    if (!heard.has(id)) {
-      byId("direction").textContent = t("पहले आवाज़ " + id + " सुनें।", "Listen to voice " + id + " first.", "પહેલાં " + id + " નો અવાજ સાંભળો.");
-      card.querySelector(".play").click();
-      return;
-    }
-    player.stop();
-    tagVoice(id, data.options, tags[id], value => {
-      tags[id] = value;
-      showTag(tag, id);
+  const group = card.querySelector(".inline-tags");
+  for (const mood of data.options) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "mood-chip";
+    chip.dataset.mood = mood;
+    const text = document.createElement("span");
+    text.textContent = labels[mood];
+    chip.append(faceIcon(mood), text);
+    chip.onclick = () => {
+      if (!heard.has(id) && !results[data.id]) {
+        byId("direction").textContent = t("पहले आवाज़ " + id + " सुनें — प्ले हो रही है।", "Listen to voice " + id + " first — playing now.", "પહેલાં " + id + " સાંભળો — વાગી રહ્યું છે.");
+        card.classList.remove("nudge");
+        void card.offsetWidth;
+        card.classList.add("nudge");
+        card.querySelector(".play").click();
+        return;
+      }
+      tags[id] = mood;
+      syncChips(group, id);
       guide();
-    });
-  };
+    };
+    group.append(chip);
+  }
+  syncChips(group, id);
   player.attach(card, suspect);
   return card;
 }
@@ -85,7 +97,11 @@ function display() {
   const result = results[data.id];
   tags = {...result?.perceived};
   heard = new Set();
-  player = playerGroup(byId("listen-all"), id => { heard.add(id); message(""); }, message);
+  player = playerGroup(byId("listen-all"), id => {
+    heard.add(id);
+    voices.querySelector(`.voice[data-suspect="${id}"]`)?.classList.add("heard");
+    message("");
+  }, message);
   currentBase = inventory.find(item => item.id === data.id).base;
   const number = (cases.findIndex(item => item.id === data.id) + 1) || (cases.findIndex(item => item.base === currentBase) + 1);
   variants = inventory.filter(item => item.base === currentBase);
@@ -139,7 +155,8 @@ function reveal() {
   wireScore(session, results, player, inventory);
   const index = cases.findIndex(item => item.id === data.id || (!switcher.hidden && item.base === currentBase));
   const next = [...cases.slice(index + 1), ...cases.slice(0, index)].find(item => !results[item.id]);
-  verdict(data, results[data.id], next && (() => openCase(next.id)));
+  const foreign = variants.length > 1 && !switcher.hidden ? () => switcher.click() : null;
+  verdict(data, results[data.id], next && (() => openCase(next.id)), player, foreign);
 }
 form.onsubmit = async event => {
   event.preventDefault();
@@ -148,7 +165,7 @@ form.onsubmit = async event => {
   const suspect = form.elements.suspect.value;
   const missing = data.suspects.findIndex(person => !tags[person.id]);
   if (missing !== -1 || !suspect) {
-    const target = missing !== -1 ? voices.children[missing].querySelector(".tag") : form.elements.suspect[0];
+    const target = missing !== -1 ? voices.children[missing].querySelector(".mood-chip") : form.elements.suspect[0];
     target.focus();
     byId("direction").textContent = missing !== -1 ? t("आवाज़ " + data.suspects[missing].id + " का भाव चुनें।", "Tag voice " + data.suspects[missing].id + " first.", data.suspects[missing].id + " નો ભાવ પસંદ કરો.")
       : t("जिस पर शक है उसकी तस्वीर चुनें।", "Select a portrait first.", "પહેલાં એક ફોટો પસંદ કરો.");
@@ -174,10 +191,11 @@ form.onsubmit = async event => {
   sessionStorage.setItem("same-words-results", JSON.stringify(results));
   tags = results[data.id].perceived;
   form.elements.suspect.value = results[data.id].accused;
-  data.suspects.forEach(({id}, i) => showTag(voices.children[i].querySelector(".tag"), id));
+  data.suspects.forEach(({id}, i) => syncChips(voices.children[i].querySelector(".inline-tags"), id));
   guide();
   reveal();
 };
+byId("panel").addEventListener("close", () => player?.stop());
 picker.onclick = () => {
   player.stop();
   gallery(cases, data.id, results, openCase);
@@ -192,3 +210,11 @@ byId("interface").onchange = event => {
   if (!pending) switchLanguage(event.target.value, inventory, currentBase);
 };
 openCase();
+fetch("/api/leaderboard?me=" + session, { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(board => {
+    const chip = byId("chip-handle");
+    if (!board?.your_handle || !chip) return;
+    chip.textContent = board.your_handle + (board.you ? ` · #${board.you.rank}` : "");
+    chip.hidden = false;
+  }).catch(() => {});
