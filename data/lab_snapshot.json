@@ -1,0 +1,351 @@
+{
+  "pipeline": {
+    "cases": 24,
+    "clips": 72,
+    "languages": [
+      "bn-IN",
+      "gu-IN",
+      "hi-IN",
+      "kn-IN",
+      "ml-IN",
+      "mr-IN",
+      "od-IN",
+      "pa-IN",
+      "ta-IN",
+      "te-IN"
+    ],
+    "wer_checked": 72,
+    "wer_exact": 68,
+    "wer_max": 0.2,
+    "prism_checked": 24,
+    "prism_max_emotion": 0.0312,
+    "acoustics": {
+      "neutral": {
+        "n": 18,
+        "duration_s": 2.56,
+        "pause_ratio": 0.08,
+        "rms_db": -15.7,
+        "pitch_median_hz": 184.74,
+        "pitch_range_semitones": 14.1
+      },
+      "happy": {
+        "n": 8,
+        "duration_s": 2.84,
+        "pause_ratio": 0.12,
+        "rms_db": -15.26,
+        "pitch_median_hz": 227.19,
+        "pitch_range_semitones": 18.05
+      },
+      "sad": {
+        "n": 18,
+        "duration_s": 2.92,
+        "pause_ratio": 0.18,
+        "rms_db": -16.44,
+        "pitch_median_hz": 200.01,
+        "pitch_range_semitones": 9.55
+      },
+      "afraid": {
+        "n": 18,
+        "duration_s": 2.56,
+        "pause_ratio": 0.16,
+        "rms_db": -15.65,
+        "pitch_median_hz": 221.02,
+        "pitch_range_semitones": 10.6
+      },
+      "angry": {
+        "n": 10,
+        "duration_s": 2.72,
+        "pause_ratio": 0.13,
+        "rms_db": -15.09,
+        "pitch_median_hz": 293.69,
+        "pitch_range_semitones": 13.9
+      }
+    }
+  },
+  "calibration": {
+    "threshold": 0.3,
+    "neutral_total": 10,
+    "neutral_passed": 10,
+    "emotional_total": 10,
+    "emotional_rejected": 10,
+    "rows": [
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0138,
+        "scores": {
+          "neutral": 0.9517,
+          "happy": 0.0138,
+          "sad": 0.0123,
+          "afraid": 0.0108,
+          "angry": 0.0114
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0125,
+        "scores": {
+          "neutral": 0.9538,
+          "happy": 0.0125,
+          "sad": 0.0123,
+          "afraid": 0.0109,
+          "angry": 0.0106
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.012,
+        "scores": {
+          "neutral": 0.9554,
+          "happy": 0.012,
+          "sad": 0.0114,
+          "afraid": 0.0104,
+          "angry": 0.0109
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0154,
+        "scores": {
+          "neutral": 0.9463,
+          "happy": 0.0149,
+          "sad": 0.0154,
+          "afraid": 0.0114,
+          "angry": 0.012
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0131,
+        "scores": {
+          "neutral": 0.9533,
+          "happy": 0.0131,
+          "sad": 0.013,
+          "afraid": 0.0101,
+          "angry": 0.0105
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0116,
+        "scores": {
+          "neutral": 0.9594,
+          "happy": 0.0116,
+          "sad": 0.01,
+          "afraid": 0.0093,
+          "angry": 0.0097
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0141,
+        "scores": {
+          "neutral": 0.9481,
+          "happy": 0.0141,
+          "sad": 0.0135,
+          "afraid": 0.0119,
+          "angry": 0.0125
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0148,
+        "scores": {
+          "neutral": 0.9519,
+          "happy": 0.0148,
+          "sad": 0.0112,
+          "afraid": 0.0109,
+          "angry": 0.0113
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0134,
+        "scores": {
+          "neutral": 0.9521,
+          "happy": 0.0134,
+          "sad": 0.0126,
+          "afraid": 0.0106,
+          "angry": 0.0113
+        }
+      },
+      {
+        "group": "neutral",
+        "passed": true,
+        "max_emotion": 0.0146,
+        "scores": {
+          "neutral": 0.9502,
+          "happy": 0.0145,
+          "sad": 0.0146,
+          "afraid": 0.0101,
+          "angry": 0.0106
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9604,
+        "scores": {
+          "neutral": 0.0118,
+          "happy": 0.9604,
+          "sad": 0.0095,
+          "afraid": 0.0095,
+          "angry": 0.0089
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9602,
+        "scores": {
+          "neutral": 0.0125,
+          "happy": 0.9602,
+          "sad": 0.0091,
+          "afraid": 0.0089,
+          "angry": 0.0094
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9573,
+        "scores": {
+          "neutral": 0.0116,
+          "happy": 0.0103,
+          "sad": 0.9573,
+          "afraid": 0.0107,
+          "angry": 0.0101
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9552,
+        "scores": {
+          "neutral": 0.0117,
+          "happy": 0.0113,
+          "sad": 0.9552,
+          "afraid": 0.011,
+          "angry": 0.0109
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9472,
+        "scores": {
+          "neutral": 0.0109,
+          "happy": 0.01,
+          "sad": 0.0216,
+          "afraid": 0.9472,
+          "angry": 0.0104
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9521,
+        "scores": {
+          "neutral": 0.011,
+          "happy": 0.0092,
+          "sad": 0.0181,
+          "afraid": 0.9521,
+          "angry": 0.0096
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9426,
+        "scores": {
+          "neutral": 0.0117,
+          "happy": 0.0117,
+          "sad": 0.023,
+          "afraid": 0.011,
+          "angry": 0.9426
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9481,
+        "scores": {
+          "neutral": 0.0105,
+          "happy": 0.0095,
+          "sad": 0.0216,
+          "afraid": 0.0102,
+          "angry": 0.9481
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9536,
+        "scores": {
+          "neutral": 0.014,
+          "happy": 0.9536,
+          "sad": 0.0116,
+          "afraid": 0.0107,
+          "angry": 0.01
+        }
+      },
+      {
+        "group": "emotional",
+        "passed": false,
+        "max_emotion": 0.9418,
+        "scores": {
+          "neutral": 0.0105,
+          "happy": 0.0092,
+          "sad": 0.0282,
+          "afraid": 0.9418,
+          "angry": 0.0103
+        }
+      }
+    ]
+  },
+  "killtest": {
+    "listeners_completed": 1,
+    "listeners_expected": 3,
+    "n": 30,
+    "labels_expected": 90,
+    "correct": 12,
+    "accuracy": 0.4,
+    "decision": "pending",
+    "by_delivery": {
+      "neutral": {
+        "n": 6,
+        "correct": 2,
+        "accuracy": 0.3333333333333333
+      },
+      "happy": {
+        "n": 6,
+        "correct": 1,
+        "accuracy": 0.16666666666666666
+      },
+      "sad": {
+        "n": 6,
+        "correct": 2,
+        "accuracy": 0.3333333333333333
+      },
+      "afraid": {
+        "n": 6,
+        "correct": 3,
+        "accuracy": 0.5
+      },
+      "angry": {
+        "n": 6,
+        "correct": 4,
+        "accuracy": 0.6666666666666666
+      }
+    }
+  },
+  "snapshot_date": "2026-12-25"
+}

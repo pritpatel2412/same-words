@@ -1,6 +1,6 @@
 import "./motion.js";
 import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=10";
-import { caseList, initialCase, wireScore } from "./challenge.js?v=10";
+import { caseList, initialCase, wireScore } from "./challenge.js?v=language-wars";
 import { playerGroup } from "./playback.js?v=7";
 import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=10";
 

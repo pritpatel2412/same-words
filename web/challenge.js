@@ -11,8 +11,12 @@ export function caseList(inventory) {
   const normal = inventory.filter(item => item.lang === (gujarati ? "gu-IN" : "hi-IN"));
   if (active.length !== ids.length) active = [];
   get("invitation").hidden = !active.length;
-  get("invitation").querySelector("span").textContent = t("दोस्त की चुनौती", "Friend challenge", "મિત્રનો પડકાર");
-  get("invitation").querySelector("a").textContent = t("पूरा खेल", "Full game", "આખી રમત");
+  const fromWars = active.length === 1 && location.hash === "#language-wars";
+  get("invitation").querySelector("span").textContent =
+    fromWars ? "Language Wars" : t("दोस्त की चुनौती", "Friend challenge", "મિત્રનો પડકાર");
+  const back = get("invitation").querySelector("a");
+  back.textContent = fromWars ? "Team standings" : t("पूरा खेल", "Full game", "આખી રમત");
+  back.href = fromWars ? "/language-wars" : "/";
   get("language").hidden = active.length > 0;
   return active.length ? active : normal.sort((a, b) => a.base.localeCompare(b.base));
 }

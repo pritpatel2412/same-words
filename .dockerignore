@@ -8,5 +8,6 @@
 !web/*
 !data/
 !data/deliveries.json
+!data/lab_snapshot.json
 !data/deploy/
 !data/deploy/game.tar.gz

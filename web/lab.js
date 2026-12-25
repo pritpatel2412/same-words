@@ -18,6 +18,11 @@ function node(tag, cls, text) {
 
 function renderHero(lab) {
   const p = lab.pipeline;
+  if (lab.snapshot_date) {
+    const date = el("snapshot-date");
+    date.textContent = "Published pipeline evidence · " + lab.snapshot_date;
+    date.hidden = false;
+  }
   const stats = el("hero-stats");
   const items = p ? [
     [String(p.cases), "Approved cases"],
@@ -124,9 +129,10 @@ function renderCalibration(cal) {
       stroke: "#090909", "stroke-width": 1.5,
     });
     const inspect = () => {
-      const scores = MOODS.map(m => `${m}: ${pct(row.scores[m] ?? 0)}`).join(" · ");
+      const scores = MOODS.filter(m => m in row.scores).map(m => `${m}: ${pct(row.scores[m])}`).join(" · ");
+      const label = row.sentence ? `“${row.sentence}”` : `Example ${idx + 1}`;
       inspector.replaceChildren(
-        node("strong", "", `${row.group.toUpperCase()} · ${row.passed ? "PASSED" : "REJECTED"} — “${row.sentence}”`),
+        node("strong", "", `${label} · ${row.group} · ${row.passed ? "passed" : "rejected"}`),
         document.createElement("br"),
         document.createTextNode(`Max non-neutral: ${pct(row.max_emotion)} | ${scores}`),
       );
@@ -192,7 +198,7 @@ function renderKilltest(kt) {
 function renderChance(lab, report) {
   const wrap = el("chance-compare");
   const rows = [
-    ["Text-only Reader (identical words)", lab.chance.accuse, true, "33.3% chance"],
+    ["Random guess (one of three)", lab.chance.accuse, true, "33.3% chance"],
     ["Live players (case solved)", report?.solved?.n ? report.solved.hits / report.solved.n : 0, false,
       report?.solved?.n ? `${pct(report.solved.hits / report.solved.n)} (n=${report.solved.n})` : "0 guesses yet"],
   ];
