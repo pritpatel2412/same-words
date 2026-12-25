@@ -8,6 +8,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from api.language_wars import language_wars_data, language_wars_page
+from api.reader import reader_data
 from pipeline.config import DATA, ROOT
 from pipeline.schema import EMOTIONS
 
@@ -147,6 +148,10 @@ def build_lab(data_dir: Path = DATA) -> dict:
 
 @router.get("/api/lab")
 def lab_data() -> dict:
+    return lab_with_snapshot()
+
+
+def lab_with_snapshot() -> dict:
     result = build_lab()
     if all(result[key] is not None for key in ("pipeline", "calibration", "killtest")):
         return result
@@ -166,4 +171,5 @@ def lab_page() -> FileResponse:
 
 
 router.add_api_route("/api/language-wars", language_wars_data)
+router.add_api_route("/api/reader", reader_data)
 router.add_api_route("/language-wars", language_wars_page, include_in_schema=False)

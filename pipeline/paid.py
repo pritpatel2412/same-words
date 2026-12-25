@@ -37,6 +37,14 @@ class PaidCalls:
         parameters: dict[str, Any],
         call: Callable[[SarvamAI], dict[str, Any]],
     ) -> dict[str, Any]:
+        return self.cached_request(service, parameters, lambda: call(self.client))
+
+    def cached_request(
+        self,
+        service: str,
+        parameters: dict[str, Any],
+        call: Callable[[], dict[str, Any]],
+    ) -> dict[str, Any]:
         encoded = json.dumps(parameters, ensure_ascii=False, sort_keys=True).encode("utf-8")
         path = self.cache / service / f"{sha256(encoded).hexdigest()}.json"
         if path.is_file():
@@ -45,7 +53,7 @@ class PaidCalls:
         time.sleep(max(0, 0.4 - (time.monotonic() - self.last_started)))
         self.last_started = time.monotonic()
         try:
-            result = call(self.client)
+            result = call()
         except ApiError as exc:
             raise ServiceError(f"Sarvam {service} returned HTTP {exc.status_code}.") from None
         except RequestError as exc:

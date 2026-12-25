@@ -56,7 +56,7 @@ def test_deployment_serves_labeled_evidence_without_private_files(tmp_path, monk
     (tmp_path / "lab_snapshot.json").write_text(json.dumps({
         "pipeline": {"cases": 24}, "calibration": None, "killtest": None, "snapshot_date": "2026-12-25",
     }), encoding="utf-8")
-    payload = lab.lab_data()
+    payload = lab.lab_with_snapshot()
     assert payload["pipeline"]["cases"] == 24
     assert payload["snapshot_date"] == "2026-12-25"
     assert payload["chance"]["accuse"] == .3333

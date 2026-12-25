@@ -28,6 +28,7 @@ A browser session approximates a player. Someone can return in a new session, an
 | Sarvam Translate | Translate the shared line once per spoken language |
 | Sarvam’s latest TTS model | Perform the same words with different deliveries |
 | Saaras | Transcribe each recording and check how closely the words match |
+| Token Factory | Run Gemma 4 on identical transcripts as a control for the eight Hindi mysteries |
 | Python, FastAPI and Postgres | Rotate speakers, enforce gates, store first guesses and calculate results |
 
 ## Run from source
@@ -68,6 +69,10 @@ Open [the review build](http://127.0.0.1:8001). Check each case and listen to ev
 - **Local or Docker** — Leave `DATABASE_URL` empty for local SQLite. Run `python -m pipeline.package_game` before building the private Docker image. Mount persistent storage at `/var/lib/same-words` for guesses.
 
 Never commit `.env`, recordings, private catalogues or deployment archives.
+
+## Reproduce The Reader control
+
+Run `python -m pipeline.reader` after approving the Hindi catalogue. Each Token Factory request contains only the shared statement under three suspect labels. Python checks the returned letter against the stored answer and exports aggregate results to `data/reader_snapshot.json`. The [lab](https://same-words-ten.vercel.app/lab#reader-card) compares the measured score with live first guesses on the same rounds and a one-in-three random baseline.
 
 ## Run the listening test
 

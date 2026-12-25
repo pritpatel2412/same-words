@@ -197,43 +197,13 @@ function renderKilltest(kt) {
   }));
 }
 
-function renderChance(lab, report) {
-  const wrap = el("chance-compare");
-  const rows = [
-    ["Random guess (one of three)", lab.chance.accuse, true, "33.3% chance"],
-    ["Live players (case solved)", report?.solved?.n ? report.solved.hits / report.solved.n : 0, false,
-      report?.solved?.n ? `${pct(report.solved.hits / report.solved.n)} (n=${report.solved.n})` : "0 guesses yet"],
-  ];
-  wrap.replaceChildren(...rows.map(([label, ratio, dim, text]) => {
-    const row = node("div", "cc-row");
-    const head = node("div");
-    head.append(node("span", "", label), node("span", "", text));
-    const track = node("div", "track");
-    const fill = node("span", "fill" + (dim ? " dim" : ""));
-    fill.style.width = (ratio * 100).toFixed(1) + "%";
-    track.append(fill);
-    row.append(head, track);
-    return row;
-  }));
-}
-
-let latestLab = null, latestReport = null;
 cachedFetch("/api/lab", {
   ttlMs: 300000,
   onData: data => {
-    latestLab = data;
     renderHero(data);
     renderStages(data);
     renderCalibration(data.calibration);
     renderAcoustics(data.pipeline);
     renderKilltest(data.killtest);
-    renderChance(data, latestReport);
-  },
-}).catch(() => {});
-cachedFetch("/api/report", {
-  ttlMs: 20000,
-  onData: data => {
-    latestReport = data;
-    if (latestLab) renderChance(latestLab, data);
   },
 }).catch(() => {});

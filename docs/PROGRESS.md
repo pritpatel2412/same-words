@@ -30,4 +30,10 @@
 - The interface selector displays its current language. Hindi and Gujarati load matching voices. English uses English clues with Hindi audio by default. An independent voice selector enables the foreign-ear challenge.
 - Verified the ten spoken versions at 360 pixels in a browser. Tested first-guess handling in a rolled-back database transaction. Review sessions stay out of the [listener report](https://same-words-ten.vercel.app/report).
 - Scorecards are downloadable as PNGs. Challenge links contain the round IDs and interface language. The site serves localized descriptions, visible FAQs, structured data, link previews and a sitemap.
-- Remaining work includes observing first-time players on a physical phone, the consent-based human versus AI duel and a narrated demo. The Building update is on hold until new post links arrive.
+- Sarvam confirmed receipt of the Building update and six individually submitted X links. Leaderboard credit is tracked separately from submission receipts. Prit submitted feedback himself.
+
+## Five-day sprint
+
+- Language Wars is live. Ten teams play the same park-bench mystery. Standings show recorded first guesses and require five guesses before ranking a team.
+- The Reader used Gemma 4 31B through Token Factory on the eight Hindi rounds. It matched three answers. The lab compares the result with live first guesses on the same rounds and a one-in-three random baseline.
+- Prioritize the consent-based Human vs. Bulbul Duel, valid listener evidence, and checking the final submission from a fresh session. Confirm the official deadline and verify approvals on Sarvam's leaderboard. Video work requires Prit's approval.
