@@ -50,4 +50,4 @@ $env:SAME_WORDS_REVIEW = '1'
 python -m uvicorn api.main:app --host 127.0.0.1 --port 8001
 ```
 
-Open `http://127.0.0.1:8001`. After checking the Hindi and all three clips for a case, approve it with `python -m pipeline.approve_cases c01` using the reviewed case ID. Run without review mode for public play. The Dockerfile packages the local catalogue and audio for a private deployment build. Use a persistent volume at `/var/lib/same-words` for the container’s SQLite state.
+Open `http://127.0.0.1:8001`. After checking the Hindi and all three clips for a case, approve it with `python -m pipeline.approve_cases c01` using the reviewed case ID. Run `python -m pipeline.package_game` before building the private deployment image. The bundle contains only approved cases and their clips. Run the public server without review mode and use a persistent volume at `/var/lib/same-words` for the container’s SQLite state.

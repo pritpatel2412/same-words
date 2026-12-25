@@ -1,4 +1,6 @@
 import json
+import tarfile
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -6,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from api.game import Guess, available_cases, public_case, record_guess
+from pipeline.package_game import package
 
 
 @pytest.fixture
@@ -59,3 +62,26 @@ def test_first_guess_is_preserved_even_on_retry(tmp_path: Path, entry: dict) -> 
     assert not result["correct"]
     corrected = guess.model_copy(update={"suspect": "B"})
     assert record_guess(db, corrected, entry) == result
+
+
+def test_deployment_bundle_excludes_unapproved_assets(tmp_path: Path, entry: dict) -> None:
+    catalogue = tmp_path / "cases.json"
+    destination = tmp_path / "game.tar.gz"
+    catalogue.write_text(json.dumps({"cases": [entry]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="No reviewed cases"):
+        package(catalogue, tmp_path, destination)
+    assert not destination.exists()
+
+    clips = {}
+    for suspect in "ABC":
+        content = f"fixture-{suspect}".encode()
+        name = f"{sha256(content).hexdigest()[:32]}.wav"
+        (tmp_path / name).write_bytes(content)
+        clips[suspect] = {"file": name}
+    approved = {**entry, "approved": True, "audio": clips}
+    omitted = {**entry, "audio": {"A": {"file": "f" * 32 + ".wav"}}}
+    catalogue.write_text(json.dumps({"cases": [approved, omitted]}), encoding="utf-8")
+    assert package(catalogue, tmp_path, destination) == 1
+    with tarfile.open(destination) as archive:
+        names = {f"audio/{clip['file']}" for clip in approved["audio"].values()}
+        assert set(archive.getnames()) == {"cases.json", *names}

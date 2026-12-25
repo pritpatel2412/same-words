@@ -8,6 +8,5 @@
 !web/*
 !data/
 !data/deliveries.json
-!data/cases.json
-!data/audio/
-!data/audio/*.wav
+!data/deploy/
+!data/deploy/game.tar.gz

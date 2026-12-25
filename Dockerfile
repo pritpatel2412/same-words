@@ -14,8 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY api api
 COPY pipeline pipeline
 COPY web web
-COPY data/deliveries.json data/cases.json data/
-COPY data/audio/ data/audio/
+COPY data/deliveries.json data/
+ADD data/deploy/game.tar.gz data/
 
 EXPOSE 8000
 USER app
