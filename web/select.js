@@ -147,7 +147,7 @@ export async function cachedFetch(url, { ttlMs = 30000, onData } = {}) {
   return data;
 }
 
-const ROUTES = ["/", "/ranks", "/language-wars", "/report", "/lab"];
+const ROUTES = ["/", "/duel", "/ranks", "/language-wars", "/report", "/lab"];
 export function preferredUi() {
   try {
     const saved = localStorage.getItem("sw-ui");

@@ -23,7 +23,8 @@ def test_challenge_query_is_never_in_canonical_or_markup() -> None:
     assert "noindex" in game_page("gu", "c11").headers["X-Robots-Tag"]
     assert "c11" not in game_page("hi", "c11").body.decode()
     locs = [el.text for el in ElementTree.fromstring(sitemap().body).iter() if el.tag.endswith("loc")]
-    assert len(locs) == 7
+    assert len(locs) == 8
+    assert any(u.endswith("/duel") for u in locs)
     assert any(u.endswith("/ranks") for u in locs)
     assert any(u.endswith("/language-wars") for u in locs)
     assert any(u.endswith("/lab") for u in locs)

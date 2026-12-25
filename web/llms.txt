@@ -18,6 +18,7 @@ Created by XForce for the Sarvam Year-End Hackathon (Beta Testers track).
 - [Play (Hindi)](https://same-words-ten.vercel.app/): Core game with Hindi interface.
 - [Play (English)](https://same-words-ten.vercel.app/?ui=en): Core game with English clues and interface.
 - [Play (Gujarati)](https://same-words-ten.vercel.app/?ui=gu): Core game with Gujarati interface.
+- [Human vs. AI Duel](https://same-words-ten.vercel.app/duel): Record a neutral Hindi sentence with a secret emotion, verified by Saaras, and challenge a friend to tell your voice from Bulbul TTS blind (7-day auto-expiry, explicit consent, delete token).
 - [Global Ranks](https://same-words-ten.vercel.app/ranks): Anonymous global leaderboard using deterministic generated codenames.
 - [Language Wars](https://same-words-ten.vercel.app/language-wars): First-guess solve rates for the park-bench mystery across 10 spoken languages.
 - [Perception Report](https://same-words-ten.vercel.app/report): Live intended-vs-perceived emotion confusion matrix with 95% Wilson confidence intervals and JSON/CSV export.

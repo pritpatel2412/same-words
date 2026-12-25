@@ -165,6 +165,10 @@ export function verdict(data, result, next, player, onForeign) {
   if (onForeign) {
     parts.push(action(t("दूसरी भाषा में आज़माएँ", "Try this case in another language", "આ કેસ બીજી ભાષામાં અજમાવો"), "pill foreign-cta", onForeign));
   }
+  const cueLink = node("a", "pill foreign-cta", t("आवाज़ में क्या बदला? →", "What gave it away? →", "અવાજમાં શું બદલાયું? →"));
+  cueLink.href = "/lab?case=" + encodeURIComponent(data.id) + "#cues";
+  cueLink.style.textDecoration = "none";
+  parts.push(cueLink);
   const extra = action(next ? t("स्कोर साझा करें", "Share score", "સ્કોર શેર કરો") :
     t("सभी मामले देखें", "All cases", "બધા કેસ"), "pill score-cta",
     next ? scores : () => document.getElementById("cases").click());

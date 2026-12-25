@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#090909">
+  <title>Human vs. AI Duel · Same Words</title>
+  <meta name="description" content="Record a neutral Hindi sentence with a secret emotion. Challenge a friend to tell your voice from Bulbul TTS in a blind head-to-head duel.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://same-words-ten.vercel.app/duel">
+  <meta property="og:title" content="Human vs. AI Duel · Same Words">
+  <meta property="og:description" content="Can your friend out-act AI? Record a secret emotion and launch a blind voice duel.">
+  <meta property="og:image" content="https://same-words-ten.vercel.app/assets/social.jpg">
+  <meta property="og:url" content="https://same-words-ten.vercel.app/duel">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Human vs. AI Duel — Same Words","url":"https://same-words-ten.vercel.app/duel","description":"Blind head-to-head emotion duel pitting a human recording against synthetic speech on identical Prism-neutral words."}</script>
+  <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/game.css?v=2">
+  <link rel="stylesheet" href="/assets/shell.css?v=17">
+  <link rel="stylesheet" href="/assets/duel.css?v=18">
+  <script type="module" src="/assets/duel.js?v=17"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="/" lang="en">
+      <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      Same Words
+    </a>
+    <div class="tabs" role="navigation" aria-label="Primary">
+      <a href="/">Play</a>
+      <a href="/duel" aria-current="page">Duel</a>
+      <a href="/ranks">Ranks</a>
+      <a href="/language-wars">Wars</a>
+      <a href="/report">Report</a>
+      <a href="/lab">Lab</a>
+    </div>
+    <nav aria-label="Actions">
+      <a href="/duel" class="pill primary" id="new-duel-cta">New duel</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="duel-hero">
+      <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Blind showdown · Human vs. AI</p>
+        <h1 id="duel-heading">Can you out-act<br>the machine?</h1>
+        <p class="deck" id="duel-sub">One neutral line. One secret emotion. Your friend hears both blind.</p>
+      </div>
+      <div class="score-board" id="duel-stats">
+        <div class="sb-side"><span>Human</span><strong id="st-human">—</strong><small id="st-human-n">n=0</small></div>
+        <div class="sb-vs" aria-hidden="true">VS</div>
+        <div class="sb-side"><span>AI</span><strong id="st-ai">—</strong><small id="st-ai-n">n=0</small></div>
+      </div>
+    </section>
+
+    <!-- CREATOR MODE -->
+    <section id="create-view" class="stage-grid">
+      <article class="fx-card step-card">
+        <small class="step-num">01 · Neutral line (Prism-verified)</small>
+        <div id="sentence-list" class="choice-list" role="radiogroup" aria-label="Neutral sentence"></div>
+        <small class="step-num" style="margin-top:20px">02 · Secret emotion</small>
+        <div id="emotion-list" class="mood-grid" role="radiogroup" aria-label="Secret emotion"></div>
+      </article>
+
+      <article class="fx-card record-card">
+        <small class="step-num">03 · Perform it (1–12 s)</small>
+        <div class="orb-stage">
+          <canvas id="orb-canvas" width="240" height="240" aria-hidden="true"></canvas>
+          <button type="button" id="rec-btn" class="rec-orb" aria-label="Start recording">
+            <span id="rec-icon"></span>
+          </button>
+          <span class="rec-timer" id="rec-timer">0.0 / 12.0 s</span>
+        </div>
+        <audio id="rec-preview" controls hidden></audio>
+        <label class="consent-row">
+          <input type="checkbox" id="consent-box">
+          <span>Anonymous clip stored for this blind duel only, auto-deleted in 7 days, never cloned.</span>
+        </label>
+        <button type="button" id="launch-duel" class="pill primary full-btn" disabled>Launch blind duel →</button>
+        <p id="create-status" class="status-msg" role="status"></p>
+      </article>
+    </section>
+
+    <!-- SHARE PANEL (after creation) -->
+    <section id="share-view" class="fx-card share-card" hidden>
+      <div class="shockwave" aria-hidden="true"></div>
+      <p class="eyebrow">Duel armed</p>
+      <h2>Send this blind link.</h2>
+      <p class="deck">Your friend hears Clip A &amp; Clip B in random order. Auto-deletes in 7 days.</p>
+      <div class="link-row">
+        <code id="share-link"></code>
+        <button type="button" class="pill primary" id="copy-duel">Copy link</button>
+      </div>
+      <div class="share-actions">
+        <a id="open-duel" class="pill" href="#">Preview blind duel</a>
+        <button type="button" class="pill danger-quiet" id="delete-duel">Delete my duel</button>
+      </div>
+      <p id="share-msg" class="status-msg" role="status"></p>
+    </section>
+
+    <!-- ARENA / FRIEND VOTE MODE -->
+    <section id="play-view" hidden>
+      <div class="arena-quote">
+        <small>Shared statement</small>
+        <blockquote id="arena-sentence"></blockquote>
+      </div>
+      <div class="vs-arena">
+        <article class="fx-card fighter" id="card-A" data-side="A">
+          <div class="flip-inner">
+            <div class="face front">
+              <div class="fighter-head"><strong>Clip A</strong><span class="badge-slot" id="badge-A">Blind</span></div>
+              <button type="button" class="play-circle" id="play-A" aria-label="Play clip A">▶</button>
+              <audio id="audio-A" preload="auto"></audio>
+              <small>Tag emotion heard</small>
+              <div class="tag-row" id="tags-A" role="group" aria-label="Clip A emotion"></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="vs-core" aria-hidden="true"><span>VS</span><i></i></div>
+
+        <article class="fx-card fighter" id="card-B" data-side="B">
+          <div class="flip-inner">
+            <div class="face front">
+              <div class="fighter-head"><strong>Clip B</strong><span class="badge-slot" id="badge-B">Blind</span></div>
+              <button type="button" class="play-circle" id="play-B" aria-label="Play clip B">▶</button>
+              <audio id="audio-B" preload="auto"></audio>
+              <small>Tag emotion heard</small>
+              <div class="tag-row" id="tags-B" role="group" aria-label="Clip B emotion"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="pick-bar fx-card" id="pick-bar">
+        <span>Which clip sounds <b>Human</b>?</span>
+        <div class="seg-pick">
+          <button type="button" data-pick="A" id="pick-A">Clip A</button>
+          <button type="button" data-pick="B" id="pick-B">Clip B</button>
+        </div>
+        <button type="button" class="pill primary" id="vote-duel" disabled>Lock in verdict →</button>
+      </div>
+      <p id="play-status" class="status-msg" role="status"></p>
+
+      <section id="duel-reveal" class="fx-card reveal-banner" hidden>
+        <div class="shockwave" aria-hidden="true"></div>
+        <p class="eyebrow" id="rev-kicker">Verdict revealed</p>
+        <h2 id="rev-title"></h2>
+        <p class="deck" id="rev-sub"></p>
+        <div class="share-actions" style="justify-content:center;margin-top:16px">
+          <a href="/duel" class="pill primary">Record your own duel →</a>
+          <a href="/lab#cues" class="pill">Try single-cue lab →</a>
+        </div>
+      </section>
+    </section>
+
+    <section class="owned-bar" id="owned-bar" hidden>
+      <span>Saved duels on this device:</span>
+      <div id="owned-list" class="owned-list"></div>
+    </section>
+  </main>
+</body>
+</html>

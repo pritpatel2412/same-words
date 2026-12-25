@@ -18,10 +18,12 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Same Words Evaluation Harness: Gating Neutral Text for Speech Emotion Testing","url":"https://same-words-ten.vercel.app/lab","description":"Deterministic Python evaluation pipeline combining text neutrality gating, word-error verification, acoustic feature medians, and blind human listening tests.","author":{"@type":"Organization","name":"XForce"}}</script>
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
-  <link rel="stylesheet" href="/assets/shell.css?v=15">
+  <link rel="stylesheet" href="/assets/shell.css?v=17">
   <link rel="stylesheet" href="/assets/lab.css?v=11">
+  <link rel="stylesheet" href="/assets/duel.css?v=18">
   <script type="module" src="/assets/lab.js?v=15"></script>
   <script type="module" src="/assets/reader.js"></script>
+  <script type="module" src="/assets/cues.js?v=17"></script>
 </head>
 <body>
   <header class="mast">
@@ -31,6 +33,7 @@
     </a>
     <div class="tabs" role="navigation" aria-label="Primary">
       <a href="/">Play</a>
+      <a href="/duel">Duel</a>
       <a href="/ranks">Ranks</a>
       <a href="/language-wars">Wars</a>
       <a href="/report">Report</a>
@@ -56,6 +59,14 @@
       </div>
       <div class="stages" id="stages" role="tablist" aria-label="Pipeline stages"></div>
       <div class="stage-detail" id="stage-detail" role="tabpanel"></div>
+    </section>
+
+    <section class="lab-section" id="cues">
+      <div class="sec-head">
+        <h2>What gave it away? · Single-cue A/B</h2>
+        <p>Same speaker, same neutral line, one DSP cue changed. Vote blind to measure which cue shifts perception.</p>
+      </div>
+      <div class="card fx-card" id="cue-lab" aria-live="polite">Loading cue pair…</div>
     </section>
 
     <section class="lab-section" id="calibration-sec" hidden>
@@ -108,7 +119,7 @@
         <article class="rm-card"><span class="status live">Live</span><h3>10 languages</h3><p>Foreign Ear rounds.</p></article>
         <article class="rm-card"><span class="status live">Live</span><h3>Global ranks</h3><p>Funny codenames + tiers.</p></article>
         <article class="rm-card"><span class="status pending">1 / 3</span><h3>Kill test</h3><p>2 listeners left.</p></article>
-        <article class="rm-card"><span class="status planned">Next</span><h3>Human vs. AI</h3><p>Blind voice duel.</p></article>
+        <article class="rm-card"><span class="status live">Live</span><h3>Human vs. AI</h3><p>Blind voice duel.</p></article>
       </div>
     </section>
   </main>

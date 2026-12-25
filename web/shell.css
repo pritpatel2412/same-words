@@ -258,7 +258,7 @@ a.meta-chip:hover { color: var(--ink); background: rgb(255 255 255 / 11%); }
 @media (max-width: 720px) {
   .mast { flex-wrap: wrap; padding: 8px 16px; gap: 8px; }
   .tabs { order: 3; width: 100%; justify-content: space-between; }
-  .tabs a { flex: 1; min-height: 38px; padding: 0 6px; font-size: 12px; }
+  .tabs a { flex: 1; min-height: 36px; padding: 0 4px; font-size: 11px; }
   .keycap { display: none; }
   .heard-badge { left: 12px; top: 12px; }
   .inline-tags { grid-template-columns: repeat(6, minmax(0, 1fr)); }

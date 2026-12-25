@@ -2,7 +2,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from api.cues import router as cues_router
 from api.discovery import router as discovery_router
+from api.duel import router as duel_router
 from api.game import router as game_router
 from api.killtest import router as killtest_router
 from api.lab import router as lab_router
@@ -58,6 +60,8 @@ app.include_router(game_router)
 app.include_router(statistics_router)
 app.include_router(score_router)
 app.include_router(leaderboard_router)
+app.include_router(cues_router)
+app.include_router(duel_router)
 app.include_router(lab_router)
 app.include_router(killtest_router)
 app.mount("/assets", StaticFiles(directory=ROOT / "web"), name="assets")

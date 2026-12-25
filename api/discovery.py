@@ -54,6 +54,7 @@ COPY = {
 UI_REPLACEMENTS = {
     "en": (
         (">खेलें</a>", ">Play</a>"),
+        (">द्वंद्व</a>", ">Duel</a>"),
         (">रैंक</a>", ">Ranks</a>"),
         (">जंग</a>", ">Wars</a>"),
         (">रिपोर्ट</a>", ">Report</a>"),
@@ -77,6 +78,7 @@ UI_REPLACEMENTS = {
     ),
     "gu": (
         (">खेलें</a>", ">રમો</a>"),
+        (">द्वंद्व</a>", ">દ્વંદ્વ</a>"),
         (">रैंक</a>", ">રેન્ક</a>"),
         (">जंग</a>", ">જંગ</a>"),
         (">रिपोर्ट</a>", ">અહેવાલ</a>"),
@@ -179,7 +181,7 @@ def llms_txt() -> PlainTextResponse:
 
 @router.get("/sitemap.xml", include_in_schema=False)
 def sitemap() -> Response:
-    pages = [*URLS.values(), SITE + "/ranks", SITE + "/language-wars", SITE + "/report", SITE + "/lab"]
+    pages = [*URLS.values(), SITE + "/duel", SITE + "/ranks", SITE + "/language-wars", SITE + "/report", SITE + "/lab"]
     entries = "".join(f"<url><loc>{escape(url)}</loc></url>" for url in pages)
     return Response(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>',
                     media_type="application/xml")

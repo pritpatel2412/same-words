@@ -89,6 +89,7 @@ export function setupLocale() {
   $("#listen-all span").textContent = t("सभी सुनें", "Play all", "બધા સાંભળો");
   $(".close").setAttribute("aria-label", t("बंद करें", "Close", "બંધ કરો"));
   $("#nav-play").textContent = t("खेलें", "Play", "રમો");
+  if ($("#nav-duel")) $("#nav-duel").textContent = t("द्वंद्व", "Duel", "દ્વંદ્વ");
   $("#nav-ranks").textContent = t("रैंक", "Ranks", "રેન્ક");
   if ($("#nav-wars")) $("#nav-wars").textContent = t("जंग", "Wars", "જંગ");
   $("#nav-report").textContent = t("रिपोर्ट", "Report", "અહેવાલ");
