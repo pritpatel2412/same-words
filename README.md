@@ -2,9 +2,43 @@
 
 **Can you hear fear in a language you don’t speak?** A witness describes the culprit’s voice. All three suspects give the same statement. Listen, tag each emotion and pick a suspect.
 
-[Play in Hindi](https://same-words-ten.vercel.app/) · [ગુજરાતીમાં રમો](https://same-words-ten.vercel.app/?ui=gu) · [English clues](https://same-words-ten.vercel.app/?ui=en) · [Listener report](https://same-words-ten.vercel.app/report)
+[Play in Hindi](https://same-words-ten.vercel.app/) · [ગુજરાતીમાં રમો](https://same-words-ten.vercel.app/?ui=gu) · [English clues](https://same-words-ten.vercel.app/?ui=en) · [Human vs. AI Duel](https://same-words-ten.vercel.app/duel) · [Language Wars](https://same-words-ten.vercel.app/language-wars) · [Leaderboard](https://same-words-ten.vercel.app/ranks) · [Perception report](https://same-words-ten.vercel.app/report) · [Audio lab](https://same-words-ten.vercel.app/lab)
 
 ![Three silhouetted suspects behind violet glass. Can you hear fear?](web/social.jpg)
+
+## Live experiences
+
+| Route | What it does |
+| --- | --- |
+| [`/`](https://same-words-ten.vercel.app/) | Three-suspect voice mystery: listen, tag all three emotions, pick the culprit and share a spoiler-free challenge link |
+| [`/duel`](https://same-words-ten.vercel.app/duel) | **Human vs. AI blind duel**: record a neutral line with a secret emotion, pair it with Bulbul TTS, and let a friend vote blind |
+| [`/language-wars`](https://same-words-ten.vercel.app/language-wars) | First-guess solve rates for the park bench mystery across all 10 spoken Indian languages |
+| [`/ranks`](https://same-words-ten.vercel.app/ranks) | Global leaderboard with anonymous generated codenames and streak/ear tiers |
+| [`/report`](https://same-words-ten.vercel.app/report) | Intended-vs-heard emotion confusion matrix with 95% Wilson confidence intervals and CSV/JSON export |
+| [`/lab`](https://same-words-ten.vercel.app/lab) | Audio evaluation harness: Prism calibration scatter plot, acoustic medians, single-cue A/B tests ([`#cues`](https://same-words-ten.vercel.app/lab#cues)), validation benchmark, and Token Factory transcript control ([`#reader-card`](https://same-words-ten.vercel.app/lab#reader-card)) |
+
+## 10 working Indian languages
+
+24 approved rounds and 72 verified WAV clips across 10 spoken Indian languages (UI clues available in Hindi, Gujarati, and English):
+
+| Language | Code | Approved rounds | Clips |
+| --- | --- | --- | --- |
+| Hindi | `hi-IN` | 8 | 24 |
+| Gujarati | `gu-IN` | 8 | 24 |
+| Bengali | `bn-IN` | 1 | 3 |
+| Kannada | `kn-IN` | 1 | 3 |
+| Malayalam | `ml-IN` | 1 | 3 |
+| Marathi | `mr-IN` | 1 | 3 |
+| Odia | `od-IN` | 1 | 3 |
+| Punjabi | `pa-IN` | 1 | 3 |
+| Tamil | `ta-IN` | 1 | 3 |
+| Telugu | `te-IN` | 1 | 3 |
+
+## Current verified evidence
+
+- **Prism neutrality calibration:** 10/10 neutral lines passed and 10/10 emotional lines rejected (threshold: ≤30% max non-neutral; highest approved case score: 3.1%).
+- **Saaras round-trip word check:** 68/72 approved clips at 0% word error rate (gate limit: ≤0.25).
+- **Early human validation test:** 12/30 (40.0%) with 1/3 listeners completed (`pending`). Counts below n = 20 are labeled early signals, not benchmarks.
 
 ## Try it with a friend
 
@@ -19,17 +53,17 @@ One round contributes a choice of suspect and three emotion labels. The report a
 
 A browser session approximates a player. Someone can return in a new session, and labels from one round may be correlated. Small counts are early signals. This game measures perception of scripted performances. A voice cannot establish deception or guilt in real life.
 
-## How it works
+## How it works (6 Sarvam products)
 
-| Component | Purpose |
-| --- | --- |
-| Sarvam 105B | Draft Hindi scenarios and factual lines |
-| Sarvam Prism | Check for emotional cues in the words |
-| Sarvam Translate | Translate the shared line once per spoken language |
-| Sarvam’s latest TTS model | Perform the same words with different deliveries |
-| Saaras | Transcribe each recording and check how closely the words match |
-| Token Factory | Run Gemma 4 on identical transcripts as a control for the eight Hindi mysteries |
-| Python, FastAPI and Postgres | Rotate speakers, enforce gates, store first guesses and calculate results |
+| Sarvam product | Source | Purpose |
+| --- | --- | --- |
+| Sarvam 105B | [`pipeline/case_services.py`](pipeline/case_services.py) | Draft Hindi scenarios and factual lines (`sarvam-105b`) |
+| Sarvam Prism | [`pipeline/case_services.py`](pipeline/case_services.py), [`pipeline/gate.py`](pipeline/gate.py) | Check for emotional cues in the words (`sarvam-prism`, ≤30% cap) |
+| Sarvam Translate | [`pipeline/languages.py`](pipeline/languages.py) | Translate the shared line once per spoken language (`sarvam-translate:v1`) |
+| Bulbul TTS (latest model) | [`pipeline/render.py`](pipeline/render.py), [`api/duel.py`](api/duel.py) | Perform the same words with different deliveries and blind duels |
+| Saaras | [`pipeline/verify.py`](pipeline/verify.py), [`api/duel.py`](api/duel.py) | Transcribe recordings and check word error rate (`saaras:v4`) |
+| Token Factory | [`pipeline/reader.py`](pipeline/reader.py) | Run `gemma4` on identical Hindi transcripts as a text-only control shown on `/lab#reader-card` |
+| Python, FastAPI and Postgres | [`api/`](api/) | Rotate speakers, enforce gates, store first guesses and calculate results |
 
 ## Run from source
 
