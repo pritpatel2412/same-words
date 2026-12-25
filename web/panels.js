@@ -1,5 +1,5 @@
-import { english, gujarati, languages, t, title, voiceName } from "./locale.js?v=10";
-import { buildProofBox } from "./proof.js?v=10";
+import { english, gujarati, languages, t, title, voiceName } from "./locale.js?v=15";
+import { buildProofBox } from "./proof.js?v=15";
 
 const panel = document.getElementById("panel");
 const body = document.getElementById("panel-body");

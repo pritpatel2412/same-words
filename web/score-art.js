@@ -1,4 +1,4 @@
-import { t } from "./locale.js?v=10";
+import { t } from "./locale.js?v=15";
 
 export async function paintScore(score) {
   const image = new Image();

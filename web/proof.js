@@ -1,4 +1,4 @@
-import { t } from "./locale.js?v=10";
+import { t } from "./locale.js?v=15";
 
 const MOODS = ["neutral", "happy", "sad", "afraid", "angry"];
 const FEATURES = [

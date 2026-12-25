@@ -10,9 +10,9 @@
   <link rel="canonical" href="https://same-words-ten.vercel.app/report">
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
-  <link rel="stylesheet" href="/assets/shell.css?v=14">
+  <link rel="stylesheet" href="/assets/shell.css?v=15">
   <link rel="stylesheet" href="/assets/report.css?v=10">
-  <script type="module" src="/assets/report.js?v=14"></script>
+  <script type="module" src="/assets/report.js?v=traffic"></script>
 </head>
 <body>
   <header class="mast">
@@ -23,6 +23,7 @@
     <div class="tabs" role="navigation" aria-label="Primary">
       <a href="/">Play</a>
       <a href="/ranks">Ranks</a>
+      <a href="/language-wars">Wars</a>
       <a href="/report" aria-current="page">Report</a>
       <a href="/lab">Lab</a>
     </div>
@@ -46,6 +47,7 @@
       </div>
     </div>
     <p id="sample" role="status">Loading anonymous results…</p>
+    <p id="traffic-summary" hidden></p>
     <div id="report" hidden>
       <div class="numbers">
         <article class="kpi kpi-ring">
@@ -93,6 +95,7 @@
     <details class="method-toggle">
       <summary>Methodology</summary>
       <p>First guess per browser session per round (3 blind labels). Speakers rotate across A, B and C. Intervals use 95% Wilson; n &lt; 20 = early signal. Review sessions excluded.</p>
+      <p>A session can be a returning player, a tester or an automated client. Browser and automation signals are hints. Older guesses lack these signals. The research database saves a country code when the host provides one. The public report shows aggregate traffic counts.</p>
     </details>
   </main>
 </body>

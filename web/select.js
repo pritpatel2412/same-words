@@ -147,19 +147,40 @@ export async function cachedFetch(url, { ttlMs = 30000, onData } = {}) {
   return data;
 }
 
-const ROUTES = ["/", "/ranks", "/report", "/lab"];
+const ROUTES = ["/", "/ranks", "/language-wars", "/report", "/lab"];
+export function preferredUi() {
+  try {
+    const saved = localStorage.getItem("sw-ui");
+    return ["hi", "gu", "en"].includes(saved) ? saved : "hi";
+  } catch {
+    return "hi";
+  }
+}
+export function playHref(extra = "") {
+  const ui = preferredUi();
+  const params = new URLSearchParams(extra);
+  if (ui !== "hi") params.set("ui", ui);
+  const query = params.toString();
+  return query ? "/?" + query : "/";
+}
 export function prefetchTabs() {
+  // Keep Play links aligned with the player's chosen interface language across tabs.
+  if (location.pathname !== "/") {
+    const target = playHref();
+    document.querySelectorAll('a[href="/"]').forEach(link => { link.href = target; });
+  }
+  const routeUrls = ROUTES.map(u => u === "/" ? playHref() : u);
   if (HTMLScriptElement.supports?.("speculationrules") && !document.getElementById("sw-spec")) {
     const spec = document.createElement("script");
     spec.id = "sw-spec";
     spec.type = "speculationrules";
     spec.textContent = JSON.stringify({
-      prerender: [{ source: "list", urls: ROUTES.filter(u => u !== location.pathname), eagerness: "moderate" }],
+      prerender: [{ source: "list", urls: routeUrls.filter(u => u !== location.pathname + location.search), eagerness: "moderate" }],
     });
     document.head.append(spec);
   }
   const warmRoute = href => {
-    if (!href || prefetched.has(href) || href === location.pathname) return;
+    if (!href || prefetched.has(href) || href === location.pathname + location.search) return;
     prefetched.add(href);
     const tag = document.createElement("link");
     tag.rel = "prefetch";
@@ -175,7 +196,7 @@ export function prefetchTabs() {
   // Warm sibling tabs and lightweight read APIs on idle so mobile switches are instant.
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 450));
   idle(() => {
-    ROUTES.forEach(warmRoute);
+    routeUrls.forEach(warmRoute);
     ["/api/report", "/api/lab"].forEach(url => {
       if (!readCache(url)) cachedFetch(url, { ttlMs: 30000 }).catch(() => {});
     });

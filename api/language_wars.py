@@ -69,9 +69,12 @@ def language_wars_data(response: Response) -> dict:
         if (entry.get("approved") is True and case.get("source_id", case["id"]) == PARK_BENCH
                 and playable(entry, AUDIO)):
             rounds[case["lang"]] = case["id"]
-    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cache-Control"] = "public, max-age=15, s-maxage=30, stale-while-revalidate=120"
+    response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=30, stale-while-revalidate=120"
     return {"min_guesses": MIN_GUESSES, "teams": standings(rounds, read_counts(list(rounds.values())))}
 
 
 def language_wars_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "language-wars.html", headers={"Cache-Control": "no-cache"})
+    return FileResponse(ROOT / "web" / "language-wars.html", headers={
+        "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=600",
+    })

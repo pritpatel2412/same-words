@@ -22,3 +22,12 @@ def test_challenge_query_is_never_in_canonical_or_markup() -> None:
     assert "noindex" in game_page("gu", "c11").headers["X-Robots-Tag"]
     assert "c11" not in game_page("hi", "c11").body.decode()
     assert len(ElementTree.fromstring(sitemap().body)) == 4
+
+
+def test_ssr_ui_matches_requested_locale_without_hindi_leak() -> None:
+    en = page("en")
+    for hindi in ("खेलें", "रैंक", "रिपोर्ट", "लैब", "सभी मामले", "सभी सुनें", "फ़ैसला दर्ज करें", "सुनने की रिपोर्ट"):
+        assert hindi not in en
+    assert ">Play</a>" in en and ">Wars</a>" in en and ">Accuse</span>" in en
+    gu = page("gu")
+    assert ">રમો</a>" in gu and ">જંગ</a>" in gu and ">નિર્ણય આપો</span>" in gu

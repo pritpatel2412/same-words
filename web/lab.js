@@ -1,4 +1,4 @@
-import { cachedFetch, prefetchTabs } from "./select.js?v=14";
+import { cachedFetch, prefetchTabs } from "./select.js?v=15";
 prefetchTabs();
 const el = id => document.getElementById(id);
 const pct = v => (v * 100).toFixed(1) + "%";

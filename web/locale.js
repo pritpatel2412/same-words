@@ -71,6 +71,7 @@ export function sceneText(data, number, total, variants) {
 }
 export function setupLocale() {
   document.documentElement.lang = ui;
+  try { localStorage.setItem("sw-ui", ui); } catch { /* ignore */ }
   const $ = selector => document.querySelector(selector);
   $("#interface").value = ui;
   $("#interface").setAttribute("aria-label", t("खेल की भाषा", "Interface language", "રમતની ભાષા"));
@@ -79,6 +80,8 @@ export function setupLocale() {
   $("#help").setAttribute("aria-label", help);
   $("#help span").textContent = help;
   $("#cases span").textContent = t("मामले", "Cases", "કેસ");
+  $("#score").textContent = t("स्कोर", "Score", "સ્કોર");
+  $("#accuse span").textContent = t("फ़ैसला दर्ज करें", "Accuse", "નિર્ણય આપો");
   $("#load").textContent = t("मामला खुल रहा है…", "Opening the case…", "કેસ ખૂલી રહ્યો છે…");
   $("#retry").textContent = t("फिर कोशिश करें", "Try again", "ફરી પ્રયાસ કરો");
   $(".lineup").setAttribute("aria-label", t("तीनों का बयान", "Suspects’ statements", "ત્રણેનાં નિવેદન"));
@@ -87,15 +90,16 @@ export function setupLocale() {
   $(".close").setAttribute("aria-label", t("बंद करें", "Close", "બંધ કરો"));
   $("#nav-play").textContent = t("खेलें", "Play", "રમો");
   $("#nav-ranks").textContent = t("रैंक", "Ranks", "રેન્ક");
+  if ($("#nav-wars")) $("#nav-wars").textContent = t("जंग", "Wars", "જંગ");
   $("#nav-report").textContent = t("रिपोर्ट", "Report", "અહેવાલ");
   $("#nav-lab").textContent = t("लैब", "Lab", "લૅબ");
   $("#chip-words").textContent = t("तटस्थ पाठ", "Neutral text", "તટસ્થ લખાણ");
   $("#chip-blind").textContent = t("3 आवाज़ें", "3 voices", "૩ અવાજ");
   $("#chip-lab").textContent = t("लैब →", "Lab →", "લૅબ →");
   $("#report").textContent = t("सुनने की रिपोर्ट", "Perception report", "શ્રવણ અહેવાલ");
-  $("#consent").textContent = t("आवाज़ें एआई · गुमनाम जवाब",
-    "AI voices · anonymous guesses",
-    "એઆઈ અવાજો · અનામી જવાબો");
+  $("#consent").textContent = t("आवाज़ें एआई की हैं। शोध के लिए जवाब, उपलब्ध देश कोड और ट्रैफ़िक संकेत सहेजे जाते हैं।",
+    "AI voices. We save guesses, country codes when available, and traffic signals for research.",
+    "આવાજો એઆઈના છે. સંશોધન માટે જવાબો, ઉપલબ્ધ દેશ કોડ અને ટ્રાફિક સંકેતો સાચવીએ છીએ.");
 }
 
 export function switchLanguage(value, inventory, currentBase) {
@@ -103,6 +107,7 @@ export function switchLanguage(value, inventory, currentBase) {
   const available = inventory.filter(item => item.lang === lang);
   const target = available.find(item => item.base === currentBase) || available[0];
   if (!target) return false;
+  try { localStorage.setItem("sw-ui", value); } catch { /* ignore */ }
   sessionStorage.setItem("current-case", target.id);
   sessionStorage.removeItem("foreign-ear");
   location.replace(value === "hi" ? "/" : "/?ui=" + value);

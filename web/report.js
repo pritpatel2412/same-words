@@ -1,5 +1,5 @@
-import { languages } from "./locale.js?v=10";
-import { cachedFetch, enhanceSelect, prefetchTabs } from "./select.js?v=14";
+import { languages } from "./locale.js?v=15";
+import { cachedFetch, enhanceSelect, prefetchTabs } from "./select.js?v=15";
 
 const el = id => document.getElementById(id);
 const voice = el("voice");
@@ -79,6 +79,12 @@ function render(report) {
   }
   const sessions = report.players + (report.players === 1 ? " session" : " sessions");
   el("sample").textContent = sessions + " · " + report.guesses + (report.guesses === 1 ? " guess" : " guesses") + (report.guesses < 20 ? " · early signal" : "");
+  const traffic = el("traffic-summary");
+  if (traffic && report.traffic) {
+    const {browser_like, automation_hint, unknown} = report.traffic;
+    traffic.textContent = `${browser_like} browser-like · ${automation_hint} automation signals · ${unknown} unclassified sessions`;
+    traffic.hidden = false;
+  }
   for (const [name, chance] of [["solved", 1 / 3], ["match", 0.2]]) {
     const m = report[name];
     el(name).textContent = m.n ? pct(m.hits / m.n) : "—";

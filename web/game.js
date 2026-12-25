@@ -1,9 +1,9 @@
 import "./motion.js";
-import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=10";
-import { caseList, initialCase, wireScore } from "./challenge.js?v=language-wars";
+import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=traffic";
+import { caseList, initialCase, wireScore } from "./challenge.js?v=15";
 import { playerGroup } from "./playback.js?v=12";
-import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=10";
-import { cachedFetch, clearCache, enhanceSelect, prefetchTabs } from "./select.js?v=14";
+import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=15";
+import { cachedFetch, clearCache, enhanceSelect, prefetchTabs } from "./select.js?v=15";
 
 const byId = id => document.getElementById(id);
 const form = byId("guess-form");
@@ -213,7 +213,7 @@ form.onsubmit = async event => {
     switcher.disabled = button.disabled = pending = picker.disabled = false;
   }
   sessionStorage.setItem("same-words-results", JSON.stringify(results));
-  clearCache("/api/report", "/api/leaderboard");
+  clearCache("/api/report", "/api/leaderboard", "/api/language-wars");
   tags = results[data.id].perceived;
   form.elements.suspect.value = results[data.id].accused;
   data.suspects.forEach(({id}, i) => syncChips(voices.children[i].querySelector(".inline-tags"), id));

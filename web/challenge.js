@@ -1,6 +1,6 @@
-import { gujarati, t, ui } from "./locale.js?v=10";
-import { node, show } from "./panels.js?v=10";
-import { paintScore } from "./score-art.js?v=10";
+import { gujarati, t, ui } from "./locale.js?v=15";
+import { node, show } from "./panels.js?v=15";
+import { paintScore } from "./score-art.js?v=15";
 
 const requested = new URLSearchParams(location.search).get("play") || "";
 const ids = /^c\d{2}(\.c\d{2}){0,98}$/.test(requested) ? [...new Set(requested.split("."))] : [];
@@ -13,10 +13,10 @@ export function caseList(inventory) {
   get("invitation").hidden = !active.length;
   const fromWars = active.length === 1 && location.hash === "#language-wars";
   get("invitation").querySelector("span").textContent =
-    fromWars ? "Language Wars" : t("दोस्त की चुनौती", "Friend challenge", "મિત્રનો પડકાર");
+    fromWars ? t("भाषा जंग", "Language Wars", "ભાષા જંગ") : t("दोस्त की चुनौती", "Friend challenge", "મિત્રનો પડકાર");
   const back = get("invitation").querySelector("a");
-  back.textContent = fromWars ? "Team standings" : t("पूरा खेल", "Full game", "આખી રમત");
-  back.href = fromWars ? "/language-wars" : "/";
+  back.textContent = fromWars ? t("टीम रैंक", "Team standings", "ટીમ રેન્ક") : t("पूरा खेल", "Full game", "આખી રમત");
+  back.href = fromWars ? "/language-wars" : (ui === "hi" ? "/" : "/?ui=" + ui);
   get("language").hidden = active.length > 0;
   return active.length ? active : normal.sort((a, b) => a.base.localeCompare(b.base));
 }

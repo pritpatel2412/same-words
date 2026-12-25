@@ -50,6 +50,57 @@ COPY = {
 }
 
 
+# SSR UI replacements so /?ui=en and /?ui=gu never flash Hindi text before JS hydrates.
+UI_REPLACEMENTS = {
+    "en": (
+        (">खेलें</a>", ">Play</a>"),
+        (">रैंक</a>", ">Ranks</a>"),
+        (">जंग</a>", ">Wars</a>"),
+        (">रिपोर्ट</a>", ">Report</a>"),
+        (">लैब</a>", ">Lab</a>"),
+        ('aria-label="खेल"', 'aria-label="Game"'),
+        ('aria-label="तीनों संदिग्धों का बयान"', 'aria-label="Suspects’ statements"'),
+        ('aria-label="खेल की भाषा"', 'aria-label="Interface language"'),
+        ('aria-label="कैसे खेलें"', 'aria-label="How to play"'),
+        (">कैसे खेलें</span>", ">How to play</span>"),
+        (">सभी मामले</span>", ">Cases</span>"),
+        (">मामला खुल रहा है…</div>", ">Opening the case…</div>"),
+        (">फिर कोशिश करें</button>", ">Try again</button>"),
+        (">स्कोर</button>", ">Score</button>"),
+        (">तीनों का बयान</p>", ">Shared statement</p>"),
+        (">सभी सुनें</span>", ">Play all</span>"),
+        (">फ़ैसला दर्ज करें</span>", ">Accuse</span>"),
+        (">आवाज़ें AI से बनी हैं। आपके गुमनाम जवाब शोध के लिए सहेजे जाते हैं।</p>", ">AI voices · anonymous guesses</p>"),
+        (">सुनने की रिपोर्ट</a>", ">Perception report</a>"),
+        ('aria-label="बंद करें"', 'aria-label="Close"'),
+        ('<option value="en" lang="en">English</option>', '<option value="en" lang="en" selected>English</option>'),
+    ),
+    "gu": (
+        (">खेलें</a>", ">રમો</a>"),
+        (">रैंक</a>", ">રેન્ક</a>"),
+        (">जंग</a>", ">જંગ</a>"),
+        (">रिपोर्ट</a>", ">અહેવાલ</a>"),
+        (">लैब</a>", ">લૅબ</a>"),
+        ('aria-label="खेल"', 'aria-label="રમત"'),
+        ('aria-label="तीनों संदिग्धों का बयान"', 'aria-label="ત્રણેનાં નિવેદન"'),
+        ('aria-label="खेल की भाषा"', 'aria-label="રમતની ભાષા"'),
+        ('aria-label="कैसे खेलें"', 'aria-label="કેવી રીતે રમવું"'),
+        (">कैसे खेलें</span>", ">કેવી રીતે રમવું</span>"),
+        (">सभी मामले</span>", ">કેસ</span>"),
+        (">मामला खुल रहा है…</div>", ">કેસ ખૂલી રહ્યો છે…</div>"),
+        (">फिर कोशिश करें</button>", ">ફરી પ્રયાસ કરો</button>"),
+        (">स्कोर</button>", ">સ્કોર</button>"),
+        (">तीनों का बयान</p>", ">ત્રણેનું એક જ નિવેદન</p>"),
+        (">सभी सुनें</span>", ">બધા સાંભળો</span>"),
+        (">फ़ैसला दर्ज करें</span>", ">નિર્ણય આપો</span>"),
+        (">आवाज़ें AI से बनी हैं। आपके गुमनाम जवाब शोध के लिए सहेजे जाते हैं।</p>", ">એઆઈ અવાજો · અનામી જવાબો</p>"),
+        (">सुनने की रिपोर्ट</a>", ">શ્રવણ અહેવાલ</a>"),
+        ('aria-label="बंद करें"', 'aria-label="બંધ કરો"'),
+        ('<option value="gu" lang="gu">ગુજરાતી</option>', '<option value="gu" lang="gu" selected>ગુજરાતી</option>'),
+    ),
+}
+
+
 @lru_cache(maxsize=3)
 def page(lang: str) -> str:
     title, description, label, questions = COPY[lang]
@@ -84,9 +135,12 @@ def page(lang: str) -> str:
     guide = "".join(f"<h3>{escape(q)}</h3><p>{escape(a)}</p>" for q, a in questions)
     guide = f'<details class="guide wrap"><summary>{label}</summary>{guide}</details>'
     html = (ROOT / "web" / "game.html").read_text(encoding="utf-8")
-    return (html.replace('<html lang="hi">', f'<html lang="{lang}">')
+    html = (html.replace('<html lang="hi">', f'<html lang="{lang}">')
             .replace("<title>Same Words · वही शब्द</title>", "\n  ".join(meta))
             .replace("</footer>", "</footer>" + guide))
+    for old, new in UI_REPLACEMENTS.get(lang, ()):
+        html = html.replace(old, new)
+    return html
 
 
 @router.get("/", include_in_schema=False)

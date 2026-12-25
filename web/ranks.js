@@ -1,4 +1,4 @@
-import { cachedFetch, clearCache, prefetchTabs } from "./select.js?v=14";
+import { cachedFetch, clearCache, prefetchTabs } from "./select.js?v=15";
 prefetchTabs();
 const el = id => document.getElementById(id);
 const session = sessionStorage.getItem("same-words-session") ?? crypto.randomUUID();
