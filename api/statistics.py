@@ -65,9 +65,18 @@ def summarise(rows: list[tuple], language: str | None = None, speaker: int | Non
         mood: {"counts": cells, **metric(cells[mood], sum(cells.values()))}
         for mood, cells in counts.items()
     }
+    confusions = sorted(
+        (
+            {"intended": mood, "heard": heard, "count": count, "total": matrix[mood]["n"]}
+            for mood, cells in counts.items()
+            for heard, count in cells.items()
+            if heard != mood and count > 0
+        ),
+        key=lambda item: (-item["count"], item["intended"], item["heard"]),
+    )[:5]
     return {
         "players": len(players), "guesses": guesses, "solved": metric(solved, guesses),
-        "match": metric(matched, labels), "matrix": matrix,
+        "match": metric(matched, labels), "matrix": matrix, "top_confusions": confusions,
         "languages": sorted({row[2] for row in rows}),
     }
 

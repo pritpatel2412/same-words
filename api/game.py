@@ -158,12 +158,30 @@ def game_audio(name: str) -> Response:
     raise HTTPException(404, "Voice clip not available.")
 
 
+def reveal_evidence(entry: dict) -> dict:
+    case = entry["case"]
+    extras: dict = {}
+    prism = case.get("prism")
+    if isinstance(prism, dict) and prism:
+        extras["prism"] = {k: round(float(prism[k]), 4) for k in EMOTIONS if k in prism}
+    acoustics = {
+        suspect: clip["features"]
+        for suspect, clip in (entry.get("audio") or {}).items()
+        if suspect in SUSPECTS and isinstance(clip.get("features"), dict) and clip["features"]
+    }
+    if len(acoustics) == len(SUSPECTS):
+        extras["acoustics"] = acoustics
+    return extras
+
+
 @router.post("/api/guess")
 def guess(payload: Guess) -> dict:
     entry = find_case(payload.case_id)
     if db.connection_url():
         with db.connect() as connection:
-            return verdict(db.store_first(connection, db.guess_values(payload, entry)))
-    state = Path(os.environ.get("SAME_WORDS_STATE_DIR", DATA))
-    database = state / ("review.db" if os.environ.get("SAME_WORDS_REVIEW") == "1" else GUESSES.name)
-    return record_guess(database, payload, entry)
+            result = verdict(db.store_first(connection, db.guess_values(payload, entry)))
+    else:
+        state = Path(os.environ.get("SAME_WORDS_STATE_DIR", DATA))
+        database = state / ("review.db" if os.environ.get("SAME_WORDS_REVIEW") == "1" else GUESSES.name)
+        result = record_guess(database, payload, entry)
+    return {**result, **reveal_evidence(entry)}
