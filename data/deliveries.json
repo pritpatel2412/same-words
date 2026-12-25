@@ -1,0 +1,7 @@
+{
+  "neutral": {"cue": "", "flash": {}},
+  "happy": {"cue": "<happy>", "flash": {"pace": 1.12, "pitch": 0.18, "loudness": 1.15}},
+  "sad": {"cue": "<sad>", "flash": {"pace": 0.78, "pitch": -0.18, "loudness": 0.72}},
+  "afraid": {"cue": "<fear>", "flash": {"pace": 1.24, "pitch": 0.28, "loudness": 0.78}},
+  "angry": {"cue": "<angry>", "flash": {"pace": 1.08, "pitch": -0.08, "loudness": 1.45}}
+}
