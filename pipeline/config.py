@@ -15,14 +15,17 @@ def read_setting(name: str, path: Path = ROOT / ".env") -> str:
     return ""
 
 
-def write_atomic(path: Path, content: bytes) -> None:
+def write_atomic(path: Path, content: bytes, *, overwrite: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         temporary = Path(stream.name)
         try:
             stream.write(content)
             stream.close()
-            temporary.replace(path)
+            if overwrite:
+                temporary.replace(path)
+            else:
+                path.hardlink_to(temporary)
         finally:
             stream.close()
             temporary.unlink(missing_ok=True)

@@ -112,8 +112,9 @@ class Renderer:
             LOGGER.warning("Refreshing an invalid cached WAV: %s", destination.name)
 
         response = self.synthesize(request)
-        if response.warnings:
-            LOGGER.warning("Sarvam TTS warnings for request %s: %s", response.request_id, response.warnings)
+        warnings = getattr(response, "warnings", None)
+        if warnings:
+            LOGGER.warning("Sarvam TTS warnings for request %s: %s", response.request_id, warnings)
         if len(response.audios) != 1:
             raise RenderError("Expected one WAV for a single Sarvam TTS input.")
         try:
