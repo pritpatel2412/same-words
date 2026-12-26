@@ -71,10 +71,19 @@ for entry in raw["cases"]:
         continue
     case_id = entry["case"]["id"]
     for letter, clip in sorted(entry["audio"].items()):
-        if case_id == "c02" or clip["wer"] != 0:
+        if case_id in ("c02", "c11") or clip["wer"] != 0:
             with wave.open(str(data / "audio" / clip["file"]), "rb") as wav:
                 duration = wav.getnframes() / wav.getframerate()
             print(case_id, entry["case"]["lang"], letter, duration, clip["wer"])
 ```
 
 Retain [the public lab snapshot](../data/lab_snapshot.json) and [the Reader snapshot](../data/reader_snapshot.json) as the static references. The browser audit prints and screenshots belong to `video/evidence/`, and the private trial assets stay in their ignored audit area.
+
+## Day 2 · The park bench
+
+| Claim in the walkthrough | Check | Meaning |
+| --- | --- | --- |
+| 10 languages for this case | [Capture](02_demo/capture.cjs) asserts ten native options in the open audio menu and checks the English clue before and after the switch. | Applies to The park bench. Other cases can have fewer recordings. |
+| 3 voices, one Gujarati line | The capture checks the statement against `/api/cases/c11` and each WAV against the approved local source. Run the WAV check above on `c11`. | A, B and C last 3.12, 2.96 and 2.72 seconds respectively. The player countdown rounds up. |
+| 1 of 3 emotion matches and a solved case | The first local `POST /api/guess` response and the recorded `verdict.png` in the private `day2-film/film/assets/` folder. The comparison is visible at 01:14. | A single demonstration with chosen tags. The correct suspect and the number of emotion matches are separate outcomes. |
+| Empty Hindi cards after returning | The final capture asserts the original sentence and clue with zero selected tags or portraits. | A completed Gujarati round stays on the score. The Hindi choices are still open. |
