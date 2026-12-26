@@ -1,5 +1,5 @@
 import { prefetchTabs } from "./select.js?v=17";
-import { initCreate } from "./duel-creator.js?v=1";
+import { initCreate } from "./duel-creator.js?v=2";
 import { openResults, ownerToken, renderOwned, renderStats } from "./duel-owner.js?v=1";
 
 prefetchTabs();

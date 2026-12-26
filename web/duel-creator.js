@@ -61,7 +61,8 @@ function drawOrb(progress = 0, active = false) {
 drawOrb(0, false);
 
 // ---------------- CREATOR MODE ----------------
-let selSentence = "", selEmotion = "", recWavB64 = "", recorder, recStream, recStart = 0, timerId, analyser, meterCtx;
+let selSentence = "", selCustomToken = "", selEmotion = "", recWavB64 = "", recorder, recStream, recStart = 0, timerId, analyser, meterCtx;
+let dictRecorder, dictStream, dictTimer;
 
 function syncLaunch(updateHint = true) {
   const missing = [];
@@ -90,6 +91,7 @@ export async function initCreate(moodLabels) {
     if (i === 0) selSentence = s;
     b.onclick = () => {
       selSentence = s;
+      selCustomToken = "";
       el("sentence-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
       syncLaunch();
     };
@@ -173,14 +175,78 @@ el("rec-btn").onclick = async () => {
   }
 };
 
+el("dictate-btn").onclick = async () => {
+  const btn = el("dictate-btn");
+  const status = el("dictate-status");
+  if (dictRecorder?.state === "recording") {
+    clearTimeout(dictTimer);
+    dictRecorder.stop();
+    dictStream?.getTracks().forEach(t => t.stop());
+    btn.classList.remove("recording");
+    btn.textContent = "Dictate your own line";
+    return;
+  }
+  status.textContent = "Listening… speak a short neutral Hindi line.";
+  try {
+    dictStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    dictRecorder = new MediaRecorder(dictStream);
+    dictRecorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    dictRecorder.onstop = async () => {
+      status.textContent = "Cleaning with Dictate & checking neutrality with Prism…";
+      try {
+        const blob = new Blob(chunks, { type: dictRecorder.mimeType || "audio/webm" });
+        const audio_b64 = await blobToWavB64(blob);
+        const res = await fetch("/api/duel/dictate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ audio_b64 }),
+        });
+        const data = await res.json();
+        if (!res.ok) { status.textContent = data.detail || "Could not dictate line."; return; }
+        const pct = (data.max_emotion * 100).toFixed(1) + "%";
+        if (!data.neutral_passed) {
+          status.textContent = `“${data.text}” rejected — too emotional (${pct} > 30%). Try a flatter line.`;
+          return;
+        }
+        el("custom-sent-btn")?.remove();
+        const b = document.createElement("button");
+        b.type = "button"; b.id = "custom-sent-btn"; b.className = "sent-btn"; b.setAttribute("role", "radio"); b.lang = "hi";
+        b.textContent = data.text; b.setAttribute("aria-checked", "true");
+        selSentence = data.text;
+        selCustomToken = data.token;
+        b.onclick = () => {
+          selSentence = data.text;
+          selCustomToken = data.token;
+          el("sentence-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+          syncLaunch();
+        };
+        el("sentence-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", "false"));
+        el("sentence-list").append(b);
+        status.textContent = `Verified by Dictate + Prism (${pct} non-neutral). Now perform it!`;
+        syncLaunch();
+      } catch {
+        status.textContent = "Could not process dictated audio. Please retry.";
+      }
+    };
+    dictRecorder.start();
+    btn.classList.add("recording");
+    btn.textContent = "Stop & check line";
+    dictTimer = setTimeout(() => { if (dictRecorder?.state === "recording") btn.click(); }, 10000);
+  } catch {
+    status.textContent = "Mic permission denied or unavailable.";
+  }
+};
+
 el("launch-duel").onclick = async () => {
   const btn = el("launch-duel");
   btn.disabled = true;
   el("create-status").textContent = "Checking words with Saaras & rendering AI twin…";
   try {
+    const payload = { sentence: selSentence, emotion: selEmotion, consent: el("consent-box").checked, audio_b64: recWavB64 };
+    if (selCustomToken) payload.custom_token = selCustomToken;
     const res = await fetch("/api/duel/create", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sentence: selSentence, emotion: selEmotion, consent: el("consent-box").checked, audio_b64: recWavB64 }),
+      body: JSON.stringify(payload),
     });
     const body = await res.json();
     if (!res.ok) { el("create-status").textContent = body.detail || "Could not create duel."; return; }

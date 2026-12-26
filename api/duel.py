@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from api import duel_store as store
+from api.dictate import verify_dictated_sentence
 from pipeline.cases import SPEAKERS
 from pipeline.config import DATA, ROOT
 from pipeline.paid import PaidCalls, ServiceError
@@ -44,6 +45,7 @@ class DuelCreate(BaseModel):
     emotion: Literal["happy", "sad", "afraid", "angry"]
     consent: bool
     audio_b64: str = Field(min_length=40, max_length=700_000)
+    custom_token: str | None = Field(default=None, max_length=128)
 
 
 class DuelVote(BaseModel):
@@ -117,8 +119,8 @@ def duel_config() -> dict:
 def create_duel(payload: DuelCreate, request: Request) -> dict:
     if not payload.consent:
         raise HTTPException(422, "Explicit consent is required to store an anonymous voice clip.")
-    if payload.sentence not in ALLOWED_SENTENCES:
-        raise HTTPException(400, "Choose one of the verified Prism-neutral sentences.")
+    if payload.sentence not in ALLOWED_SENTENCES and not verify_dictated_sentence(payload.sentence, payload.custom_token):
+        raise HTTPException(400, "Choose a preset neutral line or dictate one verified by Prism.")
     _check_rate(request.client.host if request.client else "unknown")
     try:
         raw = base64.b64decode(payload.audio_b64, validate=True)

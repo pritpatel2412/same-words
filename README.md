@@ -53,7 +53,7 @@ One round contributes a choice of suspect and three emotion labels. The report a
 
 A browser session approximates a player. Someone can return in a new session, and labels from one round may be correlated. Small counts are early signals. This game measures perception of scripted performances. A voice cannot establish deception or guilt in real life.
 
-## How it works (6 Sarvam products)
+## How it works (7 Sarvam products)
 
 | Sarvam product | Source | Purpose |
 | --- | --- | --- |
@@ -63,6 +63,7 @@ A browser session approximates a player. Someone can return in a new session, an
 | Bulbul TTS (latest model) | [`pipeline/render.py`](pipeline/render.py), [`api/duel.py`](api/duel.py) | Perform the same words with different deliveries and blind duels |
 | Saaras | [`pipeline/verify.py`](pipeline/verify.py), [`api/duel.py`](api/duel.py) | Transcribe recordings and check word error rate (`saaras:v4`) |
 | Token Factory | [`pipeline/reader.py`](pipeline/reader.py) | Run `gemma4` on identical Hindi transcripts as a text-only control shown on `/lab#reader-card` |
+| Dictate | [`api/dictate.py`](api/dictate.py) | Let players dictate a custom neutral Hindi line on `/duel`, cleaned by Dictate and gated by Prism |
 | Python, FastAPI and Postgres | [`api/`](api/) | Rotate speakers, enforce gates, store first guesses and calculate results |
 
 ## Run from source
