@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -6,6 +7,8 @@ DATA = ROOT / "data"
 
 
 def read_setting(name: str, path: Path = ROOT / ".env") -> str:
+    if path == ROOT / ".env" and (value := os.environ.get(name, "").strip()):
+        return value
     if not path.is_file():
         return ""
     for line in path.read_text(encoding="utf-8-sig").splitlines():

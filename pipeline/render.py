@@ -137,13 +137,13 @@ def complete_wav(audio: bytes) -> bool:
         return False
 
 
-def configured_renderer(backend: Backend = "expressive") -> Renderer:
+def configured_renderer(backend: Backend = "expressive", *, cache: Path = CACHE) -> Renderer:
     if backend == "flash":
-        return Renderer(FlashBackend())
+        return Renderer(FlashBackend(), cache=cache)
     model = read_setting("SARVAM_TTS_MODEL")
     if not model or model == FLASH_MODEL:
         raise RenderError("Set SARVAM_TTS_MODEL in .env to the model ID from your onboarding guide.")
-    return Renderer(ExpressiveBackend(model))
+    return Renderer(ExpressiveBackend(model), cache=cache)
 
 
 def render(text: str, delivery: str, speaker: str, lang: str) -> Path:

@@ -61,3 +61,29 @@ def test_duel_privacy_consent_delete_and_vote_flow(tmp_path, monkeypatch) -> Non
     with pytest.raises(HTTPException) as exc:
         duel.get_duel(duel_id)
     assert exc.value.status_code == 404
+
+
+def test_read_setting_prefers_env_and_duel_uses_temp_cache(tmp_path, monkeypatch) -> None:
+    from pipeline.config import DATA, read_setting
+
+    monkeypatch.setenv("SAME_WORDS_TEST_VAR", "from-vercel-env")
+    assert read_setting("SAME_WORDS_TEST_VAR") == "from-vercel-env"
+    env_file = tmp_path / ".env"
+    env_file.write_text("SAME_WORDS_TEST_VAR=from-file\n", encoding="utf-8")
+    assert read_setting("SAME_WORDS_TEST_VAR", path=env_file) == "from-file"
+
+    seen: dict[str, object] = {}
+    ai_file = tmp_path / "ai.wav"
+    ai_file.write_bytes(base64.b64decode(_wav_b64(1.2, 0.2)))
+
+    class FakeRenderer:
+        def render(self, sentence, emotion, speaker, lang):
+            return ai_file
+
+    monkeypatch.setattr(duel, "transcribe", lambda calls, path, lang: seen.setdefault("calls_cache", calls.cache) and duel.ALLOWED_SENTENCES[0])
+    monkeypatch.setattr(duel, "configured_renderer", lambda backend, *, cache: seen.setdefault("tts_cache", cache) and FakeRenderer())
+    raw = base64.b64decode(_wav_b64(1.2, 0.2))
+    out, _ = duel._synthesize_duel_pair(raw, duel.ALLOWED_SENTENCES[0], "angry")
+    assert out == ai_file.read_bytes()
+    assert DATA / "cache" not in seen["calls_cache"].parents and seen["calls_cache"] != DATA / "cache"
+    assert DATA / "cache" not in seen["tts_cache"].parents and seen["tts_cache"] != DATA / "cache"

@@ -88,18 +88,19 @@ def _check_rate(ip: str) -> None:
 
 
 def _synthesize_duel_pair(human_wav: bytes, sentence: str, emotion: str) -> tuple[bytes, str]:
+    cache_dir = Path(tempfile.gettempdir()) / "same-words-cache"
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
         tmp.write(human_wav)
         tmp_path = Path(tmp.name)
     try:
         try:
-            transcript = transcribe(PaidCalls(), tmp_path, "hi-IN")
+            transcript = transcribe(PaidCalls(cache_dir), tmp_path, "hi-IN")
         except ServiceError as exc:
             raise HTTPException(503, str(exc)) from None
         if word_error_rate(sentence, transcript) > WER_DUEL_LIMIT:
             raise HTTPException(400, f"Words did not match closely enough (heard: “{transcript}”). Please read the exact sentence.")
         try:
-            ai_path = configured_renderer("expressive").render(sentence, emotion, SPEAKERS[2], "hi-IN")
+            ai_path = configured_renderer("expressive", cache=cache_dir).render(sentence, emotion, SPEAKERS[2], "hi-IN")
         except RenderError as exc:
             raise HTTPException(503, f"Voice synthesis unavailable: {exc}") from None
         return ai_path.read_bytes(), transcript
