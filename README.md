@@ -11,7 +11,7 @@
 | Route | What it does |
 | --- | --- |
 | [`/`](https://same-words-ten.vercel.app/) | Three-suspect voice mystery: listen, tag all three emotions, pick the culprit and share a spoiler-free challenge link |
-| [`/duel`](https://same-words-ten.vercel.app/duel) | **Human vs. AI blind duel**: record a neutral line with a secret emotion, pair it with Bulbul TTS, and let a friend vote blind |
+| [`/duel`](https://same-words-ten.vercel.app/duel) | **Human vs. AI blind duel** · Record a neutral line with a secret emotion, pair it with Bulbul TTS, and let a friend vote blind. Reopen the duel on the creating browser to see private totals or delete both recordings. |
 | [`/language-wars`](https://same-words-ten.vercel.app/language-wars) | First-guess solve rates for the park bench mystery across all 10 spoken Indian languages |
 | [`/ranks`](https://same-words-ten.vercel.app/ranks) | Global leaderboard with anonymous generated codenames and streak/ear tiers |
 | [`/report`](https://same-words-ten.vercel.app/report) | Intended-vs-heard emotion confusion matrix with 95% Wilson confidence intervals and CSV/JSON export |
@@ -87,6 +87,12 @@ python -m pipeline.languages --case c01
 ```
 
 Use `python -m pipeline.languages --case c02 --languages gu-IN` for the remaining Gujarati rounds, changing the source ID through `c08`. The live collection contains 24 rounds across eight mysteries and 72 recordings. Generated case text may differ in a new build.
+
+### Reading a Duel result
+
+Open **Your duels on this browser** on the device that created the link. Each performance gets a match when its listener picks the intended emotion. Both voices can match on one ballot. The separate human-identification count measures whether the listener picked the human clip. Each count uses the first vote per browser session for that duel. These are votes, not verified unique people.
+
+The creator's preview does not cast a vote. The link itself contains only a duel ID. The browser keeps the private results and deletion token in local storage. Clearing site data loses those controls. **Delete my duel** removes both clips and votes. Duels expire after seven days.
 
 ## Review and deploy
 
