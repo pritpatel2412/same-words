@@ -1,5 +1,7 @@
 """Duel storage adapter: SQLite locally, Neon Postgres when DATABASE_URL is configured."""
 
+import hashlib
+import hmac
 import os
 import sqlite3
 import time
@@ -146,10 +148,39 @@ def load_stats() -> dict:
             _init_sqlite(conn)
             duels = int(conn.execute("SELECT COUNT(*) FROM duels").fetchone()[0])
             votes = conn.execute("SELECT SUM(human_hit), SUM(ai_hit), SUM(spotted_human), COUNT(*) FROM duel_votes").fetchone()
+    return {"total_duels": duels, **_vote_metrics(votes)}
+
+
+def _vote_metrics(votes: tuple) -> dict:
     n = int(votes[3] or 0)
     return {
-        "total_duels": duels, "total_votes": n,
+        "total_votes": n,
         "human": metric(int(votes[0] or 0), n),
         "bulbul": metric(int(votes[1] or 0), n),
         "spotted_human": metric(int(votes[2] or 0), n),
     }
+
+
+def owner_results(duel_id: str, token: str) -> dict:
+    """Use the creator's existing capability. Never load audio or individual votes."""
+    query = """
+        SELECT d.delete_hash, SUM(v.human_hit), SUM(v.ai_hit), SUM(v.spotted_human), COUNT(v.session)
+        FROM {schema}duels d LEFT JOIN {schema}duel_votes v ON v.duel_id = d.id
+        WHERE d.id = {param} GROUP BY d.id, d.delete_hash
+    """
+    if db.connection_url():
+        with db.connect() as conn:
+            _init_pg(conn)
+            row = conn.execute(query.format(schema="same_words.", param="%s"), (duel_id,)).fetchone()
+    else:
+        path = _sqlite_path()
+        if not path.is_file():
+            raise HTTPException(404, "Duel not found or expired.")
+        with closing(sqlite3.connect(path, timeout=10)) as conn, conn:
+            _init_sqlite(conn)
+            row = conn.execute(query.format(schema="", param="?"), (duel_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Duel not found or expired.")
+    if not token or not hmac.compare_digest(hashlib.sha256(token.encode()).hexdigest(), row[0]):
+        raise HTTPException(403, "Invalid creator token.")
+    return _vote_metrics(row[1:])

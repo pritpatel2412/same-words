@@ -3,7 +3,6 @@
 import base64
 import binascii
 import hashlib
-import hmac
 import io
 import json
 import secrets
@@ -28,10 +27,11 @@ from pipeline.render import RenderError, configured_renderer
 from pipeline.verify import transcribe, word_error_rate
 
 router = APIRouter()
+router.add_api_route("/api/duel/stats", store.load_stats, methods=["GET"], name="duel_stats")
 ALLOWED_SENTENCES = tuple(json.loads((DATA / "prism_examples.json").read_text(encoding="utf-8"))["neutral"][:5])
 DUEL_EMOTIONS = ("happy", "sad", "afraid", "angry")
 MAX_WAV_BYTES = 512_000
-EXPIRY_SECONDS = 7 * 86400
+EXPIRY_DAYS = 7
 WER_DUEL_LIMIT = 0.35
 _rate_lock = threading.Lock()
 _rate_hits: dict[str, list[float]] = {}
@@ -109,7 +109,7 @@ def _synthesize_duel_pair(human_wav: bytes, sentence: str, emotion: str) -> tupl
 
 @router.get("/api/duel/config")
 def duel_config() -> dict:
-    return {"sentences": list(ALLOWED_SENTENCES), "emotions": list(DUEL_EMOTIONS), "expiry_days": 7, "stats": store.load_stats()}
+    return {"sentences": list(ALLOWED_SENTENCES), "emotions": list(DUEL_EMOTIONS), "expiry_days": EXPIRY_DAYS, "stats": store.load_stats()}
 
 
 @router.post("/api/duel/create")
@@ -132,18 +132,13 @@ def create_duel(payload: DuelCreate, request: Request) -> dict:
         "id": duel_id, "sentence": payload.sentence, "emotion": payload.emotion,
         "human_side": secrets.choice(("A", "B")), "human_wav": raw, "ai_wav": ai_wav,
         "delete_hash": hashlib.sha256(delete_token.encode()).hexdigest(),
-        "created_at": now, "expires_at": now + EXPIRY_SECONDS,
+        "created_at": now, "expires_at": now + EXPIRY_DAYS * 86400,
     })
     return {
         "duel_id": duel_id, "share_url": f"/duel?id={duel_id}",
         "delete_token": delete_token, "duration_s": duration,
-        "transcript": transcript, "expires_in_days": 7,
+        "transcript": transcript, "expires_in_days": EXPIRY_DAYS,
     }
-
-
-@router.get("/api/duel/stats")
-def duel_stats() -> dict:
-    return store.load_stats()
 
 
 @router.get("/api/duel/{duel_id}")
@@ -185,17 +180,20 @@ def vote_duel(duel_id: str, payload: DuelVote) -> dict:
     }
 
 
+@router.get("/api/duel/{duel_id}/results")
+def duel_results(duel_id: str, response: Response, x_delete_token: str = Header(default="")) -> dict:
+    response.headers["Cache-Control"] = "private, no-store"
+    return store.owner_results(duel_id, x_delete_token)
+
+
 @router.delete("/api/duel/{duel_id}")
 def delete_duel(duel_id: str, x_delete_token: str = Header(default="")) -> dict:
-    duel = store.get_duel(duel_id)
-    if not hmac.compare_digest(hashlib.sha256(x_delete_token.encode()).hexdigest(), duel["delete_hash"]):
-        raise HTTPException(403, "Invalid delete token.")
+    store.owner_results(duel_id, x_delete_token)
     store.remove_duel(duel_id)
     return {"deleted": True, "duel_id": duel_id}
 
 
 @router.get("/duel", include_in_schema=False)
 def duel_page() -> FileResponse:
-    return FileResponse(ROOT / "web" / "duel.html", headers={
-        "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=600",
-    })
+    cache = "public, max-age=30, s-maxage=60, stale-while-revalidate=600"
+    return FileResponse(ROOT / "web" / "duel.html", headers={"Cache-Control": cache})

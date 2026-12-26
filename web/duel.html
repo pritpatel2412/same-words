@@ -19,8 +19,8 @@
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
   <link rel="stylesheet" href="/assets/shell.css?v=17">
-  <link rel="stylesheet" href="/assets/duel.css?v=20">
-  <script type="module" src="/assets/duel.js?v=18"></script>
+  <link rel="stylesheet" href="/assets/duel.css?v=21">
+  <script type="module" src="/assets/duel.js?v=19"></script>
 </head>
 <body>
   <header class="mast">
@@ -49,10 +49,11 @@
         <h1 id="duel-heading">Can you out-act<br>the machine?</h1>
         <p class="deck" id="duel-sub">One neutral line. One secret emotion. Your friend hears both blind.</p>
       </div>
-      <div class="score-board" id="duel-stats">
-        <div class="sb-side"><span>Human</span><strong id="st-human">—</strong><small id="st-human-n">0 wins</small></div>
+      <div class="score-board" id="duel-stats" aria-live="polite">
+        <div class="sb-caption" id="stat-scope">Emotion matches · All duels</div>
+        <div class="sb-side"><span>Human</span><strong id="st-human">—</strong><small id="st-human-n">No votes yet</small></div>
         <div class="sb-vs" aria-hidden="true">VS</div>
-        <div class="sb-side"><span>AI</span><strong id="st-ai">—</strong><small id="st-ai-n">0 wins</small></div>
+        <div class="sb-side"><span>AI</span><strong id="st-ai">—</strong><small id="st-ai-n">No votes yet</small></div>
       </div>
     </section>
 
@@ -86,20 +87,22 @@
       </article>
     </section>
 
-    <!-- SHARE PANEL (after creation) -->
+    <!-- The creator's device can reopen this panel. The shared URL carries no token. -->
     <section id="share-view" class="fx-card share-card" hidden>
       <div class="shockwave" aria-hidden="true"></div>
-      <p class="eyebrow">Duel armed</p>
-      <h2>Send this blind link.</h2>
-      <p class="deck">Your friend hears Clip A &amp; Clip B in random order. Auto-deletes in 7 days.</p>
-      <div class="link-row">
+      <p class="eyebrow">This duel · Creator view</p>
+      <h2 id="results-title">Checking for votes…</h2>
+      <p class="deck" id="results-note" role="status"></p>
+      <div class="link-row" id="share-row">
         <code id="share-link"></code>
         <button type="button" class="pill primary" id="copy-duel">Copy link</button>
       </div>
-      <div class="share-actions">
+      <div class="share-actions" id="owner-actions">
+        <button type="button" class="pill" id="refresh-duel">Refresh results</button>
         <a id="open-duel" class="pill" href="#">Preview blind duel</a>
         <button type="button" class="pill danger-quiet" id="delete-duel">Delete my duel</button>
       </div>
+      <p class="owner-hint" id="owner-hint">Return on this browser to see votes or delete both clips. Duels expire 7 days after creation.</p>
       <p id="share-msg" class="status-msg" role="status"></p>
     </section>
 
@@ -160,7 +163,7 @@
     </section>
 
     <section class="owned-bar" id="owned-bar" hidden>
-      <span>Saved duels on this device:</span>
+      <span>Your duels on this browser</span>
       <div id="owned-list" class="owned-list"></div>
     </section>
   </main>
