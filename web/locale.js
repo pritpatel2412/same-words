@@ -96,6 +96,7 @@ export function setupLocale() {
   $("#nav-lab").textContent = t("लैब", "Lab", "લૅબ");
   $("#chip-words").textContent = t("सामान्य वाक्य", "Neutral text", "તટસ્થ લખાણ");
   $("#chip-blind").textContent = t("3 आवाज़ें", "3 voices", "૩ અવાજ");
+  if ($("#chip-langs")) $("#chip-langs").textContent = t("10 भाषाएँ →", "10 languages →", "૧૦ ભાષાઓ →");
   $("#chip-lab").textContent = t("लैब →", "Lab →", "લૅબ →");
   $("#report").textContent = t("सुनने की रिपोर्ट", "Perception report", "શ્રવણ અહેવાલ");
   $("#consent").textContent = t("आवाज़ें एआई द्वारा बनाई गई हैं। शोध के लिए आपके जवाब, देश का नाम और बुनियादी उपयोग डेटा सुरक्षित रखा जाता है।",

@@ -1,5 +1,5 @@
 import "./motion.js";
-import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=18";
+import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=19";
 import { caseList, initialCase, wireScore } from "./challenge.js?v=15";
 import { playerGroup } from "./playback.js?v=12";
 import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=15";
