@@ -38,7 +38,7 @@
 
 - **Prism neutrality calibration:** 10/10 neutral lines passed and 10/10 emotional lines rejected (threshold: ≤30% max non-neutral; highest approved case score: 3.1%).
 - **Saaras round-trip word check:** 68/72 approved clips at 0% word error rate (gate limit: ≤0.25).
-- **Early human validation test:** 12/30 (40.0%) with 1/3 listeners completed (`pending`). Counts below n = 20 are labeled early signals, not benchmarks.
+- **Completed human validation test (3/3 listeners, 90/90 blind labels):** **37/90 (41.1%)** overall vs. 20% chance (`afraid` 10/18 · 55.6%, `angry` 10/18 · 55.6%, `happy` 7/18 · 38.9%, `neutral` 6/18 · 33.3%, `sad` 4/18 · 22.2%; decision: `replan` under the strict 60% bar). Live player tags confirm the same `sad` bottleneck (`5/7` heard `sad` as `neutral`).
 
 ## Try it with a friend
 

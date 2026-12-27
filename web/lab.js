@@ -234,6 +234,10 @@ function fmtTick(key, t) {
 function renderKilltest(kt) {
   if (!kt) return;
   el("killtest-card").hidden = false;
+  if (el("kt-eyebrow")) {
+    const done = kt.listeners_completed >= kt.listeners_expected;
+    el("kt-eyebrow").textContent = done ? "Validation benchmark: Complete" : "Validation benchmark: Pending";
+  }
   const r = 34, c = 2 * Math.PI * r, acc = kt.accuracy || 0;
   el("kt-ring").innerHTML = `<svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="${r}" fill="none" stroke="var(--lift)" stroke-width="8"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="#6a4cf5" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(acc * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="49" fill="#fff" font-size="16" font-weight="600" text-anchor="middle">${kt.n ? Math.round(acc * 100) + "%" : "—"}</text></svg>`;
   el("kt-score").textContent = kt.n ? `${kt.correct} / ${kt.n}` : "Pending";
