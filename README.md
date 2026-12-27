@@ -92,7 +92,13 @@ Use `python -m pipeline.languages --case c02 --languages gu-IN` for the remainin
 
 ### Reading a Duel result
 
-Open **Your duels on this browser** on the device that created the link. Each performance gets a match when its listener picks the intended emotion. Both voices can match on one ballot. The separate human-identification count measures whether the listener picked the human clip. Each count uses the first vote per browser session for that duel. These are votes, not verified unique people.
+**Listening to a friend's duel**
+
+Play each clip to the end to unlock its emotion tags. Pause and resume as needed. After both clips finish, pick the human voice and lock in your verdict. If the connection drops, retry in the same tab. The reveal shows the first vote the server saved, even if your choices changed before the retry.
+
+**Reading the results**
+
+Open **Your duels on this browser** on the device that created the link. Each performance gets a match when its listener picks the intended emotion. Both voices can match on one ballot. The separate human-identification count measures whether the listener picked the human clip. Each count uses the first vote per browser session for that duel. Playback completion is checked in the browser. It cannot verify who listened or whether sound was audible.
 
 The creator's preview does not cast a vote. The link itself contains only a duel ID. The browser keeps the private results and deletion token in local storage. Clearing site data loses those controls. **Delete my duel** removes both clips and votes. Duels expire after seven days.
 

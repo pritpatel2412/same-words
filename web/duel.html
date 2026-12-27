@@ -19,8 +19,8 @@
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
   <link rel="stylesheet" href="/assets/shell.css?v=17">
-  <link rel="stylesheet" href="/assets/duel.css?v=23">
-  <script type="module" src="/assets/duel.js?v=21"></script>
+  <link rel="stylesheet" href="/assets/duel.css?v=24">
+  <script type="module" src="/assets/duel.js?v=22"></script>
 </head>
 <body>
   <header class="mast">
@@ -114,39 +114,40 @@
 
     <!-- ARENA / FRIEND VOTE MODE -->
     <section id="play-view" hidden>
-      <div class="arena-quote">
-        <small>Shared statement</small>
-        <blockquote id="arena-sentence"></blockquote>
-      </div>
-      <div class="vs-arena">
-        <article class="fx-card fighter" id="card-A" data-side="A">
-          <div class="flip-inner">
-            <div class="face front">
-              <div class="fighter-head"><strong>Clip A</strong><span class="badge-slot" id="badge-A">Blind</span></div>
-              <button type="button" class="play-circle" id="play-A" aria-label="Play clip A">▶</button>
-              <audio id="audio-A" preload="auto"></audio>
-              <small>Tag emotion heard</small>
-              <div class="tag-row" id="tags-A" role="group" aria-label="Clip A emotion"></div>
+      <div id="arena" hidden>
+        <div class="arena-quote">
+          <small>Shared statement</small>
+          <blockquote id="arena-sentence"></blockquote>
+        </div>
+        <div class="vs-arena">
+          <article class="fx-card fighter" id="card-A" data-side="A">
+            <div class="flip-inner">
+              <div class="face front">
+                <div class="fighter-head"><strong>Clip A</strong><span class="badge-slot" id="badge-A">Blind</span></div>
+                <button type="button" class="play-circle" id="play-A" aria-label="Play clip A">▶</button>
+                <audio id="audio-A" preload="auto"></audio>
+                <small id="hint-A" role="status">Finish clip A to tag its emotion.</small>
+                <div class="tag-row" id="tags-A" role="group" aria-label="Clip A emotion"></div>
+              </div>
             </div>
-          </div>
-        </article>
+          </article>
 
-        <div class="vs-core" aria-hidden="true"><span>VS</span><i></i></div>
+          <div class="vs-core" aria-hidden="true"><span>VS</span><i></i></div>
 
-        <article class="fx-card fighter" id="card-B" data-side="B">
-          <div class="flip-inner">
-            <div class="face front">
-              <div class="fighter-head"><strong>Clip B</strong><span class="badge-slot" id="badge-B">Blind</span></div>
-              <button type="button" class="play-circle" id="play-B" aria-label="Play clip B">▶</button>
-              <audio id="audio-B" preload="auto"></audio>
-              <small>Tag emotion heard</small>
-              <div class="tag-row" id="tags-B" role="group" aria-label="Clip B emotion"></div>
+          <article class="fx-card fighter" id="card-B" data-side="B">
+            <div class="flip-inner">
+              <div class="face front">
+                <div class="fighter-head"><strong>Clip B</strong><span class="badge-slot" id="badge-B">Blind</span></div>
+                <button type="button" class="play-circle" id="play-B" aria-label="Play clip B">▶</button>
+                <audio id="audio-B" preload="auto"></audio>
+                <small id="hint-B" role="status">Finish clip B to tag its emotion.</small>
+                <div class="tag-row" id="tags-B" role="group" aria-label="Clip B emotion"></div>
+              </div>
             </div>
-          </div>
-        </article>
+          </article>
+        </div>
       </div>
-
-      <div class="pick-bar fx-card" id="pick-bar">
+      <div class="pick-bar fx-card" id="pick-bar" hidden>
         <span>Which clip sounds <b>Human</b>?</span>
         <div class="seg-pick">
           <button type="button" data-pick="A" id="pick-A">Clip A</button>
@@ -159,7 +160,7 @@
       <section id="duel-reveal" class="fx-card reveal-banner" hidden>
         <div class="shockwave" aria-hidden="true"></div>
         <p class="eyebrow" id="rev-kicker">Verdict revealed</p>
-        <h2 id="rev-title"></h2>
+        <h2 id="rev-title" tabindex="-1"></h2>
         <p class="deck" id="rev-sub"></p>
         <div class="share-actions" style="justify-content:center;margin-top:16px">
           <a href="/duel" class="pill primary">Record your own duel →</a>
