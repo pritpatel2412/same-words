@@ -1,6 +1,6 @@
 import { gujarati, t, ui } from "./locale.js?v=15";
 import { node, show } from "./panels.js?v=15";
-import { SCORE_FORMATS, paintScore } from "./score-art.js?v=16";
+import { SCORE_FORMATS, paintScore } from "./score-art.js?v=18";
 
 const requested = new URLSearchParams(location.search).get("play") || "";
 const ids = /^c\d{2}(\.c\d{2}){0,98}$/.test(requested) ? [...new Set(requested.split("."))] : [];
@@ -66,7 +66,7 @@ async function showScore(session, rounds) {
     const text = t("मैंने सिर्फ़ आवाज़ से ", "I solved ", "મેં ફક્ત અવાજથી ") +
       score.solved + "/" + score.played +
       t(" मामले हल किए। क्या आप मेरा स्कोर हरा सकते हैं?", " by ear in Same Words. Can you beat me?", " કેસ ઉકેલ્યા. શું તમે મારો સ્કોર હરાવી શકશો?");
-    let activeFormat = "feed";
+    let activeFormat = "square";
     const handle = get("chip-handle")?.hidden ? "" : (get("chip-handle")?.textContent?.trim() || "");
     const tabs = node("div", "format-tabs");
     tabs.setAttribute("role", "tablist");
