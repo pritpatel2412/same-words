@@ -1,6 +1,6 @@
 import { gujarati, t, ui } from "./locale.js?v=15";
 import { node, show } from "./panels.js?v=15";
-import { paintScore } from "./score-art.js?v=15";
+import { SCORE_FORMATS, paintScore } from "./score-art.js?v=16";
 
 const requested = new URLSearchParams(location.search).get("play") || "";
 const ids = /^c\d{2}(\.c\d{2}){0,98}$/.test(requested) ? [...new Set(requested.split("."))] : [];
@@ -66,10 +66,34 @@ async function showScore(session, rounds) {
     const text = t("मैंने सिर्फ़ आवाज़ से ", "I solved ", "મેં ફક્ત અવાજથી ") +
       score.solved + "/" + score.played +
       t(" मामले हल किए। क्या आप मेरा स्कोर हरा सकते हैं?", " by ear in Same Words. Can you beat me?", " કેસ ઉકેલ્યા. શું તમે મારો સ્કોર હરાવી શકશો?");
-    const graphic = await paintScore(score);
-    const link = node("a", "pill", t("कार्ड सहेजें", "Save card", "કાર્ડ સાચવો"));
-    link.download = "same-words-score.png";
-    link.href = graphic.toDataURL("image/png");
+    let activeFormat = "feed";
+    const handle = get("chip-handle")?.hidden ? "" : (get("chip-handle")?.textContent?.trim() || "");
+    const tabs = node("div", "format-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", t("कार्ड का आकार", "Card format", "કાર્ડનું માપ"));
+    const preview = node("div", "score-preview");
+    const link = node("a", "pill", t("PNG सहेजें", "Save PNG", "PNG સાચવો"));
+    let activeCanvas = null;
+
+    async function renderFormat(fmt) {
+      activeFormat = fmt;
+      tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.fmt === fmt)));
+      activeCanvas = await paintScore(score, fmt, handle);
+      preview.replaceChildren(activeCanvas);
+      link.download = `same-words-score-${fmt}.png`;
+      link.href = activeCanvas.toDataURL("image/png");
+    }
+
+    for (const [key, cfg] of Object.entries(SCORE_FORMATS)) {
+      const btn = node("button", "", cfg.label);
+      btn.type = "button";
+      btn.dataset.fmt = key;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(key === activeFormat));
+      btn.onclick = () => renderFormat(key);
+      tabs.append(btn);
+    }
+
     const controls = node("div", "share-row");
     const copy = async () => {
       try {
@@ -79,17 +103,30 @@ async function showScore(session, rounds) {
         feedback.textContent = text + " " + challenge.href;
       }
     };
-    const share = chip(t("दोस्त को चुनौती दें", "Challenge a friend", "મિત્રને પડકારો"), async () => {
+    const share = chip(t("दोस्त को चुनौती दें · शेयर", "Share scorecard", "શેર કરો"), async () => {
       if (!navigator.share) return copy();
       try {
-        await navigator.share({title: "Same Words", text, url: challenge.href});
+        const blob = await new Promise(res => activeCanvas?.toBlob(res, "image/png"));
+        const file = blob ? new File([blob], `same-words-${activeFormat}.png`, {type: "image/png"}) : null;
+        if (file && navigator.canShare?.({files: [file]})) {
+          await navigator.share({title: "Same Words", text, url: challenge.href, files: [file]});
+        } else {
+          await navigator.share({title: "Same Words", text, url: challenge.href});
+        }
       } catch (error) {
         if (error.name !== "AbortError") await copy();
       }
     });
-    share.classList.add("primary");
-    controls.append(chip(t("लिंक कॉपी करें", "Copy link", "લિંક કૉપી કરો"), copy), link);
-    space.append(graphic, share, controls);
+    share.classList.add("primary", "score-share-primary");
+    const xLink = node("a", "pill", "Post on X");
+    xLink.target = "_blank"; xLink.rel = "noopener noreferrer";
+    xLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(challenge.href)}`;
+    const liLink = node("a", "pill", "LinkedIn");
+    liLink.target = "_blank"; liLink.rel = "noopener noreferrer";
+    liLink.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(challenge.href)}`;
+    controls.append(xLink, liLink, link, chip(t("लिंक कॉपी", "Copy link", "લિંક કૉપી"), copy));
+    space.append(tabs, preview, share, controls);
+    await renderFormat(activeFormat);
     feedback.textContent = t("दोस्त को यही मामले मिलेंगे। जवाब गुप्त रहेंगे।",
       "Your friend gets the same rounds. Your answers stay private.", "મિત્રને એ જ કેસ મળશે. તમારા જવાબો ગુપ્ત રહેશે.");
   } catch {
