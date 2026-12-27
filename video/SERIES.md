@@ -1,12 +1,12 @@
 # SAME WORDS · Films remaining
 
-Leave the first film untouched. Each of the four remaining releases answers a different question and has its own opening, music, main sequence and outcome. The final film gets a fresh recording and a result that can be checked on the day.
+Days 1 and 2 are complete. Day 3 has passed. Next is the [Day 4 engine film](04_engine/PLAN.md), followed by a fresh end-to-end recording and a result that can be checked on the last day.
 
 | Release | Hook and one message | Reserve for this cut | Audio direction |
 | --- | --- | --- | --- |
 | [Day 2 · Demo](02_demo/PLAN.md) · 96 s | **Does fear need subtitles?** A player tries one case in a language they choose. | English clues, Hindi to Gujarati, three complete performances, real guess, verdict replay, then a fresh Hindi challenge. | Light, restrained percussion with unscored windows for every voice. |
-| Day 3 · Proof · 70–80 s | **Coat or court?** When a performance changes, check what comes back from the recognizer. | The cinema coat, actual Hindi source and Saaras transcript, the Lab verification count, then the four mismatches. No player study needed. | Close, documentary voiceover. A dry, original mechanical rhythm gives way to the full clip. |
-| Day 4 · Engine · 95–110 s | **How do you hide a clue in a voice?** Follow one real line through its build. | The offering. Trace the actual saved sentence, text gate, voice generation, Python’s assignment and verification, then reveal its real waveform on the suspect card. The diagram maps to stored artifacts. | A new sparse electronic motif. Each layer enters when its corresponding part of the pipeline appears. |
+| Day 3 · Archived concept | **Coat or court?** | No separate release planned. Keep the mismatch example in reserve. | — |
+| [Day 4 · Engine](04_engine/PLAN.md) · 104 s | **What did the transcript miss?** | The offering. Two voices last 2.56 s each. Trace the six words through drafting, text scoring, assignment, performance and transcription. Close with the separate English pilot. | A new sparse electronic motif. Leave all three original performances clear. |
 | Last day · End-to-end results · about 90 s | **Could a reader solve this without sound?** Start with one unplayed round and end with the measured answer. | The window table. One full Hindi journey, the recorded verdict and link, fresh recipient, then the live report and the Reader control. Reserve Duel for a verified consented demonstration if a real pair and votes exist. Otherwise keep the focus on the verified game. | A new, warm instrumental theme with a clean break for the actual puzzle. |
 
 ## Evidence set aside

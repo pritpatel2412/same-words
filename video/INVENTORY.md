@@ -1,5 +1,18 @@
 # SAME WORDS product inventory
 
+## Day 4 refresh · befec07
+
+The [commit review and checks](04_engine/AUDIT.md) cover all 60 revisions. These updates supersede the earlier audit where they differ. The serverless environment and cache handling changed in `8fcb057`. Paid Duel completion still needs verification.
+
+| Capability | What a player can do | Evidence | Status | Wow / 5 |
+| --- | --- | --- | --- | --- |
+| The offering | Hear two different takes of identical length, then compare a third | [Game](../web/game.js) · [Actual case](evidence/catalogue/c03-hi-IN.png) · [WAV measurements](04_engine/AUDIT.md) | WORKS | 5 |
+| Lab pipeline | Follow the four stages that produce the recordings | [Lab](../web/lab.js) · [Text check](evidence/lab/02-pipeline-text-gate.png) · [Verification](evidence/lab/02-pipeline-verify.png) | WORKS | 4 |
+| Completed English pilot | Compare emotion matches for five intended deliveries | [Scoring](../pipeline/trial.py) · [Data](../data/lab_snapshot.json) · [Measured diagram](evidence/day4/03-pilot.png) · [Public Lab](https://same-words-ten.vercel.app/lab) | WORKS | 5 |
+| Dictated or scanned Duel line | Start a custom line that passes through Prism | [Duel UI](../web/duel.js) · [Document extraction](../api/doc_ai.py) · [Verification limits](04_engine/AUDIT.md) | PARTIAL | 4 |
+
+## Original product audit
+
 Audited checkout **87ebb28** on 2026-12-26 UTC. This inventory follows the code and running product. Older specs and plans describe intentions, including modes that never shipped.
 
 ## Scope and proof
@@ -52,7 +65,7 @@ No captured QA aggregate represents the audience. Browser sessions are not uniqu
 | Prism calibration explorer | Inspect real sentences, scores, and pass or reject outcomes for a curated set | [Gate](../pipeline/gate.py) · [Stored examples](../data/prism_examples.json) · [Chart](evidence/lab/03-calibration-idle.png) · [Point detail](evidence/lab/03-calibration-dot-01.png) | WORKS | 4 |
 | Acoustic medians | Compare duration, pause ratio, loudness, median pitch and pitch range by intended emotion | [Extraction](../pipeline/acoustics.py) · [Charts](evidence/lab/04-acoustics-duration.png) · [Pitch range](evidence/lab/04-acoustics-pitch-range.png) | WORKS | 3 |
 | Reader control | See a stored transcript-only model run against a random baseline and first listens on the same rounds if available | [Scoring](../api/reader.py) · [Source result](../data/reader_snapshot.json) · [Historical snapshot](evidence/lab/05-reader-and-validation.png) · [Populated QA](evidence/lab/22-local-qa-reader-populated.png) | WORKS | 4 |
-| Pilot summary | See the real incomplete historical English trial without treating it as a benchmark | [Trial logic](../pipeline/trial.py) · [Public snapshot](../data/lab_snapshot.json) · [Validation view](evidence/lab/05-reader-and-validation.png) | WORKS | 3 |
+| Pilot summary at the original audit | See the first listener's historical result. Use the Day 4 refresh for current counts. | [Trial logic](../pipeline/trial.py) · [Original validation view](evidence/lab/05-reader-and-validation.png) | WORKS | 3 |
 | Cue A/B first vote and reveal | Compare an original and an edited WAV blind, submit one vote, learn which was edited | [API](../api/cues.py) · [Playback](evidence/lab/07-cue-playing-a.png) · [Vote reveal](evidence/lab/08-cue-local-reveal.png) | PARTIAL | 4 |
 | Cue progression and gain claim | Move to another pair and hear an advertised boost | [UI](../web/cues.js) · [Next repeats](evidence/lab/09-cue-next-repeats-pair.png) · [Gain code](../api/cues.py) | BROKEN | 4 |
 | Duel setup | See neutral lines, choose a hidden emotion, and see mic/consent and missing-audio feedback | [Duel UI](../web/duel.js) · [Setup](evidence/secondary/duel-01-setup.png) · [Selection](evidence/secondary/duel-02-selected.png) · [Required audio](evidence/secondary/duel-03-recording-required.png) · [Mic unavailable](evidence/secondary/duel-04-microphone-unavailable.png) | WORKS | 3 |

@@ -1,5 +1,11 @@
 # On-screen fact register
 
+## Day 4 · befec07
+
+The [Day 4 evidence register](04_engine/AUDIT.md#facts-for-the-edit) covers the Hindi case, WAV measurements, Prism scores, transcript counts, pitch ranges and completed English pilot. Use the updated pilot figures below for new work.
+
+## Original audit
+
 Audit source is checkout **87ebb28** and its related approved local catalogue. Use the same framing as the evidence. Refresh counts before filming or release. Read-only checks on the public site on 2026-12-26 UTC returned the same 24-round, 10-language catalogue. The Last Bus served three audio identifiers that match local SHA-256 prefixes. Its pre-guess payload did not expose a verdict.
 
 ## Day 1
@@ -33,7 +39,7 @@ The filmed run solves **1 of 1** cases, matches **2 of 3** emotions, and uses **
 | Candidate claim | Result and evidence | Limit |
 | --- | --- | --- |
 | Reader score | **3/8** (**37.5%**) from **one** transcript-only run on `c01–c08`. **95% Wilson interval 13.7–69.4%**. [Snapshot](../data/reader_snapshot.json) · [Result math](../api/reader.py) · [Interval math](../api/statistics.py) | The baseline is **1/3** (**33.3%**) under uniform random guessing. Eight cases cannot establish performance above chance |
-| English pilot | **12/30** correct labels (**40%**), **one of three** planned listeners completed, **90** labels planned, status **pending**. Random-choice baseline among five labels is **20%**. [Snapshot](../data/lab_snapshot.json) · [Trial math](../pipeline/trial.py) | Thirty labels came from one listener. Do not count labels as listeners or generalize to the Hindi game |
+| English pilot · updated at befec07 | **37/90** labels matched (**41.1%**). Three listeners each tagged 30 clips. Neutral **6/18**, happy **7/18**, sad **4/18**, afraid **10/18**, angry **10/18**. Decision **replan**. [Snapshot](../data/lab_snapshot.json) · [Trial math](../pipeline/trial.py) | This replaces the earlier interim 12/30 result. Keep the pilot separate from live guesses and the Hindi case. |
 | Public report sample at audit | **6** first guesses across **4** browser sessions, all **4** unclassified by the traffic heuristic. Public `GET /api/report` returned these at **2026-12-26 02:14 UTC**. `players` is the legacy API field name for distinct sessions | Audit context only. Exclude from launch footage and human-vs-model conclusions. No verified audience count |
 | Report calculations | First guess per session and round. **3** labels per verdict. The UI flags observations below **20** as early and uses descriptive **95%** Wilson intervals. [Grouping and interval](../api/statistics.py) · [UI](../web/report.js) | A session is a browser identifier. Labels within a round may be correlated |
 | Competition thresholds | Language Wars ranks a language after **5** first guesses. Ranks can filter to players with **3** completed rounds. [Wars](../api/language_wars.py) · [Leaderboard](../api/leaderboard.py) | The threshold was verified in an isolated QA database. Keep those rows out of audience claims |

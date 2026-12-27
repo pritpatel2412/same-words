@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Same Words · Day 4 stills</title>
+<style>
+@font-face{font-family:Inter;src:url(../../web/inter-latin.woff2);font-weight:400 800}
+@font-face{font-family:Hindi;src:url(../../web/noto-devanagari.woff2);font-weight:400 800}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;background:#090909;color:white;overflow:hidden;font:500 36px/1.25 Inter,Hindi,sans-serif;font-feature-settings:"cv01","cv05","cv09","cv11","ss03","ss07","dlig"}
+section{position:absolute;inset:0;display:none;overflow:hidden}
+section:target{display:block}
+h1,h2{font-weight:580;letter-spacing:-.055em;line-height:.98}
+small{font-size:34px;letter-spacing:-.022em;color:#999}
+.numbers{font-variant-numeric:tabular-nums}
+#hook .portrait{position:absolute;inset:0 auto 0 0;width:565px;background-repeat:no-repeat;background-image:url(../../web/portraits.webp);background-size:3570px 1190px;mask-image:linear-gradient(90deg,#000 57%,transparent 100%)}
+#hook .red{background-position:-2390px -10px;transform:scaleX(-1);mask-image:linear-gradient(90deg,transparent 0%,#000 24%)}
+#hook .violet{left:auto;right:0;background-position:-611px -10px;transform:scaleX(-1)}
+#hook small{position:absolute;inset:139px 500px auto;text-align:center;font-size:40px}
+#hook h1{position:absolute;inset:223px 345px auto;text-align:center;font-size:131px}
+#pair{position:absolute;left:515px;right:515px;top:578px;display:grid;gap:52px}
+.voice{display:grid;grid-template-columns:41px 1fr 145px;gap:30px;align-items:center}
+.voice strong{font-weight:570;font-size:51px}
+.voice span{text-align:right;letter-spacing:-.04em;font-size:42px}
+.wave{height:108px;display:flex;justify-content:space-between;align-items:center}
+.wave i{background:#fff;width:4px;border-radius:10px}
+#gate .source{position:absolute;left:174px;top:110px;width:1572px;height:393px;overflow:hidden;border-radius:44px}
+.source img{position:absolute;left:-561.43px;top:-179.66px;width:2694.86px}
+#gate .passage{position:absolute;top:570px;left:179px}
+#gate .passage strong{font:540 61px/1.4 Hindi;display:block;margin-bottom:11px}
+#gate h2{font-size:193px;margin:22px 0 12px}
+#gate small{display:block}
+#gate .scores{position:absolute;top:573px;left:1020px;width:711px}
+#gate .scores>div{display:grid;grid-template-columns:157px 1fr 112px;align-items:center;gap:14px;height:75px;letter-spacing:-.035em;font-size:34px}
+.scores span:last-child{text-align:right}
+.rail{display:block;position:relative;background:#262626;height:12px;border-radius:10px}
+.rail i{display:block;background:white;height:100%;border-radius:10px}
+.scores>div+div .rail:after{content:"";position:absolute;left:30%;width:3px;top:-6px;height:24px;background:#999}
+#pilot{padding:142px 175px}
+#pilot h1{font-size:111px;margin:22px 0 0}
+#survey{position:absolute;left:175px;right:175px;bottom:170px;display:grid;grid-template-columns:640px auto;gap:90px;align-items:center}
+#survey h2{font-size:190px;letter-spacing:-.076em;margin-bottom:30px}
+#survey h2 em{font-style:normal;color:#999;font-weight:450;font-size:.81em}
+#survey p{font-size:44px;letter-spacing:-.04em}
+#survey p small{display:block;margin-top:14px}
+#slices .row{display:grid;grid-template-columns:157px auto 116px;align-items:center;gap:22px;height:91px;letter-spacing:-.04em;font-size:35px}
+#slices .dots{display:flex;justify-content:space-between;align-items:center}
+#slices i{width:18px;height:37px;border-radius:100px;background:#262626}
+#slices .hit{background:#fff}
+#slices b{font-weight:520;text-align:right}
+</style>
+<section id="hook">
+  <div class="portrait red"></div><div class="portrait violet"></div>
+  <small>Same six Hindi words</small>
+  <h1>What did the<br>transcript miss?</h1>
+  <div class="numbers" id="pair"></div>
+</section>
+<section id="gate">
+  <div class="source"><img src="../evidence/catalogue/c03-hi-IN.png" alt="The offering in the game"></div>
+  <div class="passage">
+    <strong lang="hi" id="line"></strong>
+    <h2 id="peak"></h2>
+    <small>Prism · Top non-neutral score · 30% limit</small>
+  </div>
+  <div class="scores numbers" id="scores"></div>
+</section>
+<section id="pilot">
+  <small>Blind listening test · English</small>
+  <h1>Did the emotion come through?</h1>
+  <div id="survey">
+    <div><h2 id="total"></h2><p>emotion labels matched<small id="sample"></small></p></div>
+    <div class="numbers" id="slices"></div>
+  </div>
+</section>
+</html>

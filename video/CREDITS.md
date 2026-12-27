@@ -24,3 +24,14 @@ The WAVs, signed Sound companion files, local browser captures, manifests and re
 | Score · Does Fear Need Subtitles? | A new instrumental commissioned through OpenAI Sound for this episode. Glassy synth notes and light percussion. The 96-second source `music-96s-f94a8429df71.wav` is identical to the local working copy `score.wav`. | Generated output under [OpenAI Terms of Use, Content](https://openai.com/policies/terms-of-use/). No third-party recording or earlier episode score. |
 | Effects | Short taps and one reveal accent from the original OpenAI Sound effects file `music-6.8s-a558856c9ba9.wav`. [Mix automation](02_demo/mix.py) aligns the transients to the recorded actions. | Generated output under [OpenAI Terms of Use, Content](https://openai.com/policies/terms-of-use/). |
 | Type and tools | [Inter](../web/inter-license.txt) for the display lettering. [Noto Sans Devanagari](../web/noto-license.txt) and browser-rendered Gujarati inside the live app. [Audited tools](TOOLS.md) include Playwright, Chrome, HyperFrames, GSAP and FFmpeg. | Inter and Noto use the SIL Open Font License 1.1. No font software is distributed in the video. |
+
+## 04 · What did the transcript miss?
+
+| Element | Source and use | License or permission basis |
+| --- | --- | --- |
+| Gameplay and illustration | XForce’s [SAME WORDS](https://same-words-ten.vercel.app/) and original [portrait art](../web/portraits.webp). [Read-only capture](04_engine/capture.cjs) of The offering, Lab and a fresh park bench. | Owner’s product shown with permission. No live guesses were added. |
+| Hindi audio | Three approved c03 WAVs generated with Sarvam’s latest TTS model. Played at source speed with identical gain. | Owner-approved gameplay clips, subject to the [Sarvam output terms, section 17](https://www.sarvam.ai/terms-of-service) and applicable account and preview terms. |
+| English narration | Eleven original lines synthesized with the [Sarvam speech API](https://docs.sarvam.ai/api-reference/text-to-speech/convert). [Timing and cache](04_engine/narrate.py). | Generated for the project under [Sarvam’s terms](https://www.sarvam.ai/terms-of-service). |
+| Music | Original 104-second instrumental generated with OpenAI Sound for this edit. The private WAV and continuation file stay together. The mix uses a local copy of that WAV. | Generated output under the [OpenAI Terms of Use, Content](https://openai.com/policies/terms-of-use/). No third-party song, sample or reused film score. |
+| Effects | Original switch clicks, endpoint ticks and air sweeps synthesized by [the local mixer](04_engine/mix.py). | Project-generated DSP. No sampled recordings. |
+| Diagrams and typography | [Measured evidence](04_engine/AUDIT.md) rendered with local [Inter](../web/inter-license.txt) and [Noto Sans Devanagari](../web/noto-license.txt). | Original charts. Both fonts use SIL Open Font License 1.1. See [engine and tool audit](TOOLS.md). |

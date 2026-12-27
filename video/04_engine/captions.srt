@@ -1,0 +1,141 @@
+1
+00:00:05,120 --> 00:00:07,250
+A plate of sweets is missing.
+
+2
+00:00:07,250 --> 00:00:09,828
+Which voice trembles with fear?
+
+3
+00:00:11,100 --> 00:00:16,740
+[A, then B in Hindi]
+The plate was in front of the idol.
+
+4
+00:00:17,360 --> 00:00:19,470
+Same words. Both takes last
+
+5
+00:00:19,470 --> 00:00:22,300
+exactly two point five six seconds.
+
+6
+00:00:22,300 --> 00:00:23,369
+Where’s the clue?
+
+7
+00:00:25,120 --> 00:00:27,860
+Sarvam’s language model drafts a mystery
+
+8
+00:00:27,860 --> 00:00:30,273
+with one line for three suspects.
+
+9
+00:00:31,080 --> 00:00:32,980
+Prism checks the words alone.
+
+10
+00:00:32,980 --> 00:00:37,090
+We reject lines if any emotion
+scores above thirty percent.
+
+11
+00:00:37,090 --> 00:00:40,952
+Here, the highest was
+one point seven percent.
+
+12
+00:00:42,150 --> 00:00:44,140
+Python picks the culprit
+
+13
+00:00:44,140 --> 00:00:47,060
+and assigns three different voices.
+
+14
+00:00:47,060 --> 00:00:49,850
+Only the culprit gets the emotion
+in the clue.
+
+15
+00:00:51,120 --> 00:00:53,860
+Sarvam’s latest text-to-speech model
+
+16
+00:00:53,860 --> 00:00:56,120
+records all three parts before you play.
+
+17
+00:00:56,120 --> 00:00:57,132
+Here’s the third.
+
+18
+00:00:57,850 --> 00:01:01,060
+[C in Hindi]
+The plate was in front of the idol.
+
+19
+00:01:01,400 --> 00:01:03,460
+Saaras transcribes each recording.
+
+20
+00:01:03,460 --> 00:01:05,950
+All three came back word for word.
+
+21
+00:01:05,950 --> 00:01:08,910
+Across the whole game,
+sixty-eight of seventy-two
+
+22
+00:01:08,910 --> 00:01:10,920
+matched after normalization.
+
+23
+00:01:11,120 --> 00:01:13,640
+C had the widest pitch range.
+
+24
+00:01:13,640 --> 00:01:16,460
+We gave C anger, and B fear.
+
+25
+00:01:16,460 --> 00:01:19,264
+Did listeners hear what we intended?
+
+26
+00:01:21,100 --> 00:01:24,140
+We ran a separate blind test in English.
+
+27
+00:01:24,140 --> 00:01:26,870
+Three listeners each tagged thirty clips
+
+28
+00:01:26,870 --> 00:01:28,929
+with the emotion they heard.
+
+29
+00:01:30,090 --> 00:01:32,830
+Thirty-seven of ninety labels matched.
+
+30
+00:01:32,830 --> 00:01:35,630
+For sadness, just four out of eighteen.
+
+31
+00:01:35,630 --> 00:01:36,893
+That needs work.
+
+32
+00:01:37,220 --> 00:01:40,180
+The transcript tells us the words.
+
+33
+00:01:40,180 --> 00:01:41,430
+What do you hear?
+
+34
+00:01:41,430 --> 00:01:42,775
+Play a case.
