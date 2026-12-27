@@ -19,8 +19,8 @@
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
   <link rel="stylesheet" href="/assets/shell.css?v=17">
-  <link rel="stylesheet" href="/assets/duel.css?v=22">
-  <script type="module" src="/assets/duel.js?v=20"></script>
+  <link rel="stylesheet" href="/assets/duel.css?v=23">
+  <script type="module" src="/assets/duel.js?v=21"></script>
 </head>
 <body>
   <header class="mast">
@@ -64,7 +64,9 @@
         <div id="sentence-list" class="choice-list" role="radiogroup" aria-label="Neutral sentence"></div>
         <div class="dictate-bar">
           <button type="button" id="dictate-btn" class="pill dictate-btn">Dictate your own line</button>
-          <span id="dictate-status" class="dictate-msg" role="status">Uses Sarvam Dictate + Prism neutrality check</span>
+          <label class="pill dictate-btn" id="note-btn" for="note-input">Scan a note</label>
+          <input type="file" id="note-input" accept="image/png,image/jpeg,application/pdf" hidden>
+          <span id="dictate-status" class="dictate-msg" role="status">Dictate or scan a note (Prism checks neutrality)</span>
         </div>
         <small class="step-num" style="margin-top:20px">02 · Secret emotion</small>
         <div id="emotion-list" class="mood-grid" role="radiogroup" aria-label="Secret emotion"></div>

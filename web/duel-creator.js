@@ -175,6 +175,60 @@ el("rec-btn").onclick = async () => {
   }
 };
 
+function applyCustomLine(text, token, sourceLabel, maxEmotion) {
+  const pct = (maxEmotion * 100).toFixed(1) + "%";
+  el("custom-sent-btn")?.remove();
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "custom-sent-btn"; b.className = "sent-btn"; b.setAttribute("role", "radio"); b.lang = "hi";
+  b.textContent = text; b.setAttribute("aria-checked", "true");
+  selSentence = text;
+  selCustomToken = token;
+  b.onclick = () => {
+    selSentence = text;
+    selCustomToken = token;
+    el("sentence-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+    syncLaunch();
+  };
+  el("sentence-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", "false"));
+  el("sentence-list").append(b);
+  el("dictate-status").textContent = `Verified by ${sourceLabel} + Prism (${pct} non-neutral). Now perform it!`;
+  syncLaunch();
+}
+
+el("note-input").onchange = async e => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  const status = el("dictate-status");
+  if (!["image/png", "image/jpeg", "application/pdf"].includes(file.type)) {
+    status.textContent = "Choose a PNG, JPEG, or PDF note.";
+    return;
+  }
+  if (file.size > 2_500_000) {
+    status.textContent = "Note file must be under 2.5 MB.";
+    return;
+  }
+  status.textContent = "Scanning with Document AI & checking neutrality with Prism…";
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const res = await fetch("/api/duel/note", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_b64: btoa(bin), mime: file.type, filename: file.name.slice(0, 64) || "note" }),
+    });
+    const data = await res.json();
+    if (!res.ok) { status.textContent = data.detail || "Could not scan note."; return; }
+    if (!data.neutral_passed) {
+      status.textContent = `“${data.text}” rejected — too emotional (${(data.max_emotion * 100).toFixed(1)}% > 30%). Try a flatter note.`;
+      return;
+    }
+    applyCustomLine(data.text, data.token, "Document AI", data.max_emotion);
+  } catch {
+    status.textContent = "Could not process note file. Please retry.";
+  }
+};
+
 el("dictate-btn").onclick = async () => {
   const btn = el("dictate-btn");
   const status = el("dictate-status");
@@ -208,22 +262,7 @@ el("dictate-btn").onclick = async () => {
           status.textContent = `“${data.text}” rejected — too emotional (${pct} > 30%). Try a flatter line.`;
           return;
         }
-        el("custom-sent-btn")?.remove();
-        const b = document.createElement("button");
-        b.type = "button"; b.id = "custom-sent-btn"; b.className = "sent-btn"; b.setAttribute("role", "radio"); b.lang = "hi";
-        b.textContent = data.text; b.setAttribute("aria-checked", "true");
-        selSentence = data.text;
-        selCustomToken = data.token;
-        b.onclick = () => {
-          selSentence = data.text;
-          selCustomToken = data.token;
-          el("sentence-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
-          syncLaunch();
-        };
-        el("sentence-list").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", "false"));
-        el("sentence-list").append(b);
-        status.textContent = `Verified by Dictate + Prism (${pct} non-neutral). Now perform it!`;
-        syncLaunch();
+        applyCustomLine(data.text, data.token, "Dictate", data.max_emotion);
       } catch {
         status.textContent = "Could not process dictated audio. Please retry.";
       }
