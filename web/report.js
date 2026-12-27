@@ -13,6 +13,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const emotions = ["neutral", "happy", "sad", "afraid", "angry"];
 let latest = 0;
 let currentReport = null;
+let currentKilltest = null;
 
 function download(name, type, body) {
   const url = URL.createObjectURL(new Blob([body], { type }));
@@ -135,6 +136,7 @@ function render(report) {
     ciCell.textContent = interval(m);
   }
   renderRecall(report.matrix);
+  renderBenchCompare(report.matrix, currentKilltest);
   el("empty").textContent = report.guesses ? "* Counts below 20 are early signals." : "No player guesses yet. Play a case to contribute the first three blind labels.";
   el("report").hidden = false;
 }
@@ -186,5 +188,60 @@ async function load() {
     el("report").hidden = true;
   }
 }
+function renderBenchCompare(matrix, kt) {
+  const sec = el("bench-compare");
+  if (!sec || !kt?.by_delivery || !kt.n) return;
+  sec.hidden = false;
+  const rows = emotions.map(mood => {
+    const live = matrix[mood] || { hits: 0, n: 0 };
+    const ctrl = kt.by_delivery[mood] || { correct: 0, n: 0, accuracy: 0 };
+    return {
+      mood,
+      livePct: live.n ? live.hits / live.n : null,
+      liveLbl: live.n ? `${pct(live.hits / live.n)} (${live.hits}/${live.n})` : "— (0)",
+      ctrlPct: ctrl.n ? ctrl.correct / ctrl.n : 0,
+      ctrlLbl: ctrl.n ? `${pct(ctrl.correct / ctrl.n)} (${ctrl.correct}/${ctrl.n})` : "— (0)",
+    };
+  });
+  const worstCtrl = [...rows].sort((a, b) => a.ctrlPct - b.ctrlPct)[0];
+  const liveRows = rows.filter(r => r.livePct !== null);
+  const worstLive = liveRows.length ? [...liveRows].sort((a, b) => a.livePct - b.livePct)[0] : null;
+  el("bench-insight").textContent = worstLive && worstLive.mood === worstCtrl.mood
+    ? `Shared bottleneck: ${cap(worstCtrl.mood)} ranks lowest in both datasets (${pct(worstCtrl.ctrlPct)} controlled · ${pct(worstLive.livePct)} live).`
+    : `Controlled benchmark (${kt.listeners_completed}/${kt.listeners_expected} listeners, ${kt.n} labels): ${cap(worstCtrl.mood)} scored lowest at ${pct(worstCtrl.ctrlPct)}.`;
+  el("bench-bars").replaceChildren(...rows.map(r => {
+    const wrap = document.createElement("div");
+    wrap.className = "bench-row";
+    const name = Object.assign(document.createElement("span"), { className: "name", textContent: r.mood });
+    const tracks = document.createElement("div");
+    tracks.className = "bench-tracks";
+    for (const [cls, val] of [["live", r.livePct], ["ctrl", r.ctrlPct]]) {
+      const rail = Object.assign(document.createElement("div"), { className: "bench-rail" });
+      rail.append(Object.assign(document.createElement("i"), { className: "chance" }));
+      if (val !== null) {
+        const fill = Object.assign(document.createElement("span"), { className: "fill " + cls });
+        fill.style.width = (val * 100).toFixed(1) + "%";
+        rail.append(fill);
+      }
+      tracks.append(rail);
+    }
+    const vals = document.createElement("div");
+    vals.className = "bench-vals";
+    vals.append(
+      Object.assign(document.createElement("span"), { textContent: r.liveLbl }),
+      Object.assign(document.createElement("small"), { textContent: r.ctrlLbl }),
+    );
+    wrap.append(name, tracks, vals);
+    return wrap;
+  }));
+}
+
 language.onchange = voice.onchange = load;
 load();
+cachedFetch("/api/lab", {
+  ttlMs: 300000,
+  onData: data => {
+    currentKilltest = data?.killtest || null;
+    if (currentReport) renderBenchCompare(currentReport.matrix, currentKilltest);
+  },
+}).catch(() => {});
