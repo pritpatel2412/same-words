@@ -71,7 +71,7 @@ function drawRing(target, ratio, chance) {
 }
 function render(report) {
   currentReport = report;
-  el("export-json").disabled = el("export-csv").disabled = false;
+  el("export-json").disabled = el("export-csv").disabled = el("copy-summary").disabled = false;
   for (const lang of report.languages) {
     if (![...language.options].some(o => o.value === lang)) {
       language.add(new Option(languages[lang]?.[1] || lang, lang));
@@ -139,6 +139,22 @@ function render(report) {
   el("report").hidden = false;
 }
 
+el("copy-summary").onclick = async () => {
+  if (!currentReport) return;
+  const r = currentReport;
+  const solved = r.solved.n ? `${pct(r.solved.hits / r.solved.n)} (${r.solved.hits}/${r.solved.n}, CI ${interval(r.solved)})` : "—";
+  const match = r.match.n ? `${pct(r.match.hits / r.match.n)} (${r.match.hits}/${r.match.n}, CI ${interval(r.match)})` : "—";
+  const top = (r.top_confusions || [])[0];
+  const conf = top ? ` Top confusion: ${cap(top.intended)} → ${cap(top.heard)} (${top.count}/${top.total}, ${pct(top.count / top.total)}).` : "";
+  const summary = `Same Words report (${r.players} sessions, ${r.guesses} guesses): ${solved} solved, ${match} emotion match.${conf} Live: ${location.origin}/report`;
+  try {
+    await navigator.clipboard.writeText(summary);
+    el("copy-summary").textContent = "Copied!";
+    setTimeout(() => { el("copy-summary").textContent = "Copy summary"; }, 1800);
+  } catch {
+    el("sample").textContent = summary;
+  }
+};
 el("export-json").onclick = () => {
   if (currentReport) download("same-words-report.json", "application/json", JSON.stringify(currentReport, null, 2));
 };

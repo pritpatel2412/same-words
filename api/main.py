@@ -49,9 +49,9 @@ async def asset_cache_headers(request: Request, call_next):
     elif path == "/api/lab":
         response.headers["Cache-Control"] = "public, max-age=60, s-maxage=600, stale-while-revalidate=3600"
         response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=600, stale-while-revalidate=3600"
-    elif path == "/api/report":
-        response.headers["Cache-Control"] = "public, max-age=15, s-maxage=30, stale-while-revalidate=120"
-        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=30, stale-while-revalidate=120"
+    elif path in ("/api/report", "/api/reader", "/api/language-wars", "/api/cues/stats"):
+        response.headers["Cache-Control"] = "public, max-age=15, s-maxage=60, stale-while-revalidate=300"
+        response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=300"
     elif path in ("/llms.txt", "/robots.txt", "/sitemap.xml"):
         response.headers["Cache-Control"] = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
     return response
