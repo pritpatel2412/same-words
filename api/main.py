@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from api.cues import router as cues_router
 from api.dictate import router as dictate_router
 from api.discovery import router as discovery_router
+from api.doc_ai import router as doc_ai_router
 from api.duel import router as duel_router
 from api.game import router as game_router
 from api.killtest import router as killtest_router
@@ -63,6 +64,7 @@ app.include_router(score_router)
 app.include_router(leaderboard_router)
 app.include_router(cues_router)
 app.include_router(dictate_router)
+app.include_router(doc_ai_router)
 app.include_router(duel_router)
 app.include_router(lab_router)
 app.include_router(killtest_router)
