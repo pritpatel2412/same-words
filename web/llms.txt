@@ -9,9 +9,11 @@ Created by XForce for the Sarvam Year-End Hackathon (Beta Testers track).
 - **Interface languages (3):** Hindi (`/`), Gujarati (`/?ui=gu`), English (`/?ui=en`).
 - **Catalog:** 24 approved cases and 72 verified WAV clips (randomised SHA-256 filenames; audio is served at deployment only, not committed to GitHub).
 - **Text neutrality gate (G1, Sarvam Prism):** Checks non-neutral probabilities (`happy`, `sad`, `afraid`, `angry`) with threshold `<= 0.30`. Calibration test: 10/10 neutral passed, 10/10 emotional rejected. Highest non-neutral score across approved cases: `3.1%`.
+- **Sarvam products (8):** Sarvam 105B (drafts), Sarvam Prism (neutrality gate `<= 0.30`), Sarvam Translate (10 languages), Bulbul TTS (performances & blind duels), Saaras v4 (WER `<= 0.25`), Token Factory (`gemma4` text-only control), Dictate (custom spoken duel lines), Document AI (note photo/PDF to Prism-gated duel lines).
 - **Word-survival gate (G3, Saaras v4):** Normalized WER `<= 0.25`. Verified result: `68/72` approved clips at `0.00` WER (max `0.20`).
 - **Deterministic game logic:** Python assigns culprits, speaker rotation, scoring, confusion matrices, and 95% Wilson confidence intervals.
-- **Honest baseline:** Early blind kill test stands at `12/30` (`40.0%`, 1 of 3 listeners completed, `pending`). Counts below `n = 20` are labeled `early signal`, not a benchmark.
+- **Honest baseline:** Early blind validation test stands at `12/30` (`40.0%`, 1 of 3 listeners completed, `pending`). Counts below `n = 20` are labeled `early signal`, not a benchmark.
+- **Live traction (snapshot Dec 27):** 24 blind emotion tags recorded (`15/24` matched, `62.5%`); `5/7` heard `sad` as `neutral`. Hindi (`hi-IN`) ranked #1 on Language Wars (`4/5`). 1 live Human vs. AI duel created.
 - **Ethics:** Voices are AI-generated. Anonymous first guesses are collected for research only. Vocal tone cannot determine real-world guilt.
 
 ## Pages

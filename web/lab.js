@@ -59,7 +59,7 @@ function renderStages(lab) {
       [["Approved clips", p ? String(p.clips) : "—"], ["Languages", p ? String(p.languages.length) : "—"], ["Audio check G4", "1–12 s · not silent/clipped"]]],
     ["04 · Verify", "Saaras v4", "Round-trip word survival check",
       "Transcribes every generated clip back to text and computes Hindi-safe normalized WER so expressive delivery never distorts the spoken words.",
-      [["WER cap (G3)", "≤ 0.25"], ["Exact 0.00 WER", p ? `${p.wer_exact} / ${p.wer_checked}` : "—"], ["Worst approved WER", p?.wer_max != null ? p.wer_max.toFixed(3) : "—"]]],
+      [["Word error limit (G3)", "≤ 25%"], ["0% word error rate", p ? `${p.wer_exact} / ${p.wer_checked}` : "—"], ["Highest approved WER", p?.wer_max != null ? (p.wer_max * 100).toFixed(1) + "%" : "—"]]],
   ];
   const tabs = node("div", "stages");
   const detail = el("stage-detail");
