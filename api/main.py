@@ -49,7 +49,10 @@ async def asset_cache_headers(request: Request, call_next):
     elif path == "/api/lab":
         response.headers["Cache-Control"] = "public, max-age=60, s-maxage=600, stale-while-revalidate=3600"
         response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=600, stale-while-revalidate=3600"
-    elif path in ("/api/report", "/api/reader", "/api/language-wars", "/api/cues/stats"):
+    elif path == "/api/reader" or (path == "/api/report" and "cohort" in request.query_params):
+        # A judge following the Reader link should not see two separately cached samples.
+        response.headers["Cache-Control"] = "no-store"
+    elif path in ("/api/report", "/api/language-wars", "/api/cues/stats"):
         response.headers["Cache-Control"] = "public, max-age=15, s-maxage=60, stale-while-revalidate=300"
         response.headers["Vercel-CDN-Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=300"
     elif path in ("/llms.txt", "/robots.txt", "/sitemap.xml"):

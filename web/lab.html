@@ -19,10 +19,10 @@
   <link rel="preload" href="/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/game.css?v=2">
   <link rel="stylesheet" href="/assets/shell.css?v=17">
-  <link rel="stylesheet" href="/assets/lab.css?v=15">
+  <link rel="stylesheet" href="/assets/lab.css?v=21">
   <link rel="stylesheet" href="/assets/duel.css?v=19">
   <script type="module" src="/assets/lab.js?v=20"></script>
-  <script type="module" src="/assets/reader.js"></script>
+  <script type="module" src="/assets/reader.js?v=21"></script>
   <script type="module" src="/assets/cues.js?v=18"></script>
 </head>
 <body>
@@ -127,17 +127,19 @@
         <h2>The Reader</h2>
         <div id="chance-compare" class="chance-compare" aria-live="polite">Loading comparison…</div>
         <p id="reader-method" class="footnote" hidden></p>
-        <a href="/report" class="pill inline-cta">View confusion matrix →</a>
+        <a href="/report?cohort=reader" id="reader-report" class="pill inline-cta" hidden>See these rounds in Report →</a>
       </section>
     </div>
 
-    <section class="lab-section">
-      <div class="sec-head"><h2>Roadmap</h2></div>
-      <div class="roadmap">
-        <article class="rm-card"><div class="rm-top"><h3>10 languages</h3><span class="status live">Live</span></div><p>Foreign Ear rounds.</p></article>
-        <article class="rm-card"><div class="rm-top"><h3>Dictate &amp; Doc AI</h3><span class="status live">Live</span></div><p>Speak or scan a note.</p></article>
-        <article class="rm-card"><div class="rm-top"><h3>Human validation test</h3><span class="status live">3 / 3</span></div><p>90/90 blind labels.</p></article>
-        <article class="rm-card"><div class="rm-top"><h3>Human vs. AI</h3><span class="status live">Live</span></div><p>Blind voice duel.</p></article>
+    <section class="card duel-evidence" id="duel-evidence" aria-labelledby="duel-title">
+      <div>
+        <h2 id="duel-title">Human vs. AI</h2>
+        <p class="footnote">Record a Hindi line with a secret emotion. A friend hears you and Sarvam’s AI in random order, tags each delivery and picks the human.</p>
+        <a href="/duel" class="pill inline-cta">Start a blind duel →</a>
+      </div>
+      <div aria-live="polite">
+        <div class="chance-compare" id="duel-bars"></div>
+        <p id="duel-sample" class="footnote">Checking blind votes…</p>
       </div>
     </section>
   </main>

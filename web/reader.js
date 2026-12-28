@@ -44,11 +44,37 @@ async function load() {
     const model = result.model === "gemma4" ? "Gemma 4 31B" : result.model;
     method.textContent = model + " on Token Factory received the same Hindi transcript for A, B and C in each round. " +
       "The identical words give it no way to tell the suspects apart. Players receive voices and a witness clue. " +
-      "The comparison uses the same eight rounds and live first guesses. The model sample is small.";
+      `Both scores cover the same set of ${result.reader.n} rounds. Player counts are first guesses. The model sample is small.`;
     method.hidden = false;
+    document.getElementById("reader-report").hidden = false;
   } catch {
     chart.textContent = "Comparison unavailable. Refresh to try again.";
   }
 }
 
 load();
+
+async function loadDuel() {
+  const sample = document.getElementById("duel-sample");
+  const bars = document.getElementById("duel-bars");
+  try {
+    const response = await fetch("/api/duel/stats", { cache: "no-store" });
+    if (!response.ok) throw Error();
+    const stats = await response.json();
+    if (stats.total_votes === 0) {
+      sample.textContent = "No votes yet. Invite a friend to judge a pair. Results appear after the first vote.";
+      return;
+    }
+    bars.replaceChildren(
+      displayScore("Emotion · human", stats.human),
+      displayScore("Emotion · AI", stats.bulbul),
+      displayScore("Spotted the human", stats.spotted_human)
+    );
+    sample.textContent = "First votes per session and active duel. Identifying the human is scored separately." +
+      (stats.human.early ? " Early signal." : "");
+  } catch {
+    sample.textContent = "Duel results are unavailable. You can still open the arena.";
+  }
+}
+
+loadDuel();

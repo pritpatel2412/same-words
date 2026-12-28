@@ -37,3 +37,10 @@
 - Language Wars is live. Ten teams play the same park-bench mystery. Standings show recorded first guesses and require five guesses before ranking a team.
 - The Reader used Gemma 4 31B through Token Factory on the eight Hindi rounds. It matched three answers. The lab compares the result with live first guesses on the same rounds and a one-in-three random baseline.
 - Prioritize the consent-based Human vs. Bulbul Duel, valid listener evidence, and checking the final submission from a fresh session. Confirm the official deadline and verify approvals on Sarvam's leaderboard. Video work requires Prit's approval.
+
+## Reader and Duel · December 28
+
+- [The Reader](https://same-words-ten.vercel.app/lab#reader-card) now opens a [report for exactly the evaluated rounds](https://same-words-ten.vercel.app/report?cohort=reader). Copied summaries preserve the selected rounds and voice. A missing snapshot produces an unavailable state instead of switching to every case.
+- The Lab now leads into [Duel](https://same-words-ten.vercel.app/duel). It separates emotion matches on the two performances from identifying the human. Empty results invite a first vote. No demo votes were added to production.
+- Verified that an extra Hindi case outside the run stays out of the comparison. Browser tests cover shared links, filter changes and both empty and populated Duel panels at 360 and 1280 pixels.
+- The current first-guess sample is small and sessions may include testers. The new panel reports recorded votes, not verified individuals. Live recording and paid synthesis were outside this check.

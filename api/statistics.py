@@ -5,11 +5,13 @@ import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
+from typing import Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 
 from api import database
+from api.reader_snapshot import load_snapshot
 from api.traffic import SIGNAL_ORDER, combine_signal
 from pipeline.cases import SPEAKERS
 from pipeline.config import DATA, ROOT
@@ -49,10 +51,10 @@ def read_results() -> list[tuple]:
         return _cache[3]
     if url:
         with database.connect() as db:
-            rows = db.execute(f"SELECT {FIELDS}, traffic_signal FROM same_words.guesses").fetchall()
+            rows = db.execute(f"SELECT {FIELDS}, traffic_signal, case_id FROM same_words.guesses").fetchall()
     elif path.is_file():
         with closing(sqlite3.connect(path)) as db:
-            rows = db.execute(f"SELECT {FIELDS} FROM game_guesses").fetchall()
+            rows = db.execute(f"SELECT {FIELDS}, NULL, case_id FROM game_guesses").fetchall()
     else:
         rows = []
     _cache = (key, epoch, now + 5.0, rows)
@@ -100,8 +102,23 @@ def summarise(rows: list[tuple], language: str | None = None, speaker: int | Non
 
 @router.get("/api/report")
 def report(language: str | None = Query(default=None, pattern="^[a-z]{2}-IN$"),
-           speaker: int | None = Query(default=None, ge=0, le=2)) -> dict:
-    return summarise(read_results(), language, speaker)
+           speaker: int | None = Query(default=None, ge=0, le=2),
+           cohort: Literal["reader"] | None = None) -> dict:
+    if not cohort:
+        return summarise(read_results(), language, speaker)
+    if language:
+        raise HTTPException(422, "Choose the Reader run or a language.")
+    run = load_snapshot(DATA / "reader_snapshot.json")
+    if not run:
+        raise HTTPException(404, "Reader run unavailable.")
+    # Use only the saved rounds, even when more Hindi cases are published.
+    ids = set(run.case_ids)
+    all_rows = read_results()
+    rows = [row for row in all_rows if row[-1] in ids]
+    result = summarise(rows, speaker=speaker)
+    # Keep other languages reachable when the page opens on this comparison.
+    result["languages"] = sorted({row[2] for row in all_rows})
+    return {**result, "reader_rounds": run.n}
 
 
 @router.get("/report", include_in_schema=False)

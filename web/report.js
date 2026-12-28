@@ -4,6 +4,15 @@ import { cachedFetch, enhanceSelect, prefetchTabs } from "./select.js?v=15";
 const el = id => document.getElementById(id);
 const voice = el("voice");
 const language = el("language");
+const initial = new URLSearchParams(location.search);
+const requested = initial.get("language");
+if (initial.get("cohort") === "reader") {
+  language.value = "reader";
+} else if (Object.hasOwn(languages, requested)) {
+  language.add(new Option(languages[requested][1], requested));
+  language.value = requested;
+}
+if (/^[0-2]$/.test(initial.get("speaker"))) voice.value = initial.get("speaker");
 enhanceSelect(language);
 enhanceSelect(voice);
 prefetchTabs();
@@ -79,7 +88,8 @@ function render(report) {
     }
   }
   const sessions = report.players + (report.players === 1 ? " session" : " sessions");
-  el("sample").textContent = sessions + " · " + report.guesses + (report.guesses === 1 ? " guess" : " guesses") + (report.guesses < 20 ? " · early signal" : "");
+  const scope = report.reader_rounds ? `Reader · ${report.reader_rounds} Hindi rounds · ` : "";
+  el("sample").textContent = scope + sessions + " · " + report.guesses + (report.guesses === 1 ? " guess" : " guesses") + (report.guesses < 20 ? " · early signal" : "");
   const traffic = el("traffic-summary");
   if (traffic && report.traffic) {
     const {browser_like, automation_hint, unknown} = report.traffic;
@@ -148,13 +158,15 @@ el("copy-summary").onclick = async () => {
   const match = r.match.n ? `${pct(r.match.hits / r.match.n)} (${r.match.hits}/${r.match.n}, CI ${interval(r.match)})` : "—";
   const top = (r.top_confusions || [])[0];
   const conf = top ? ` Top confusion: ${cap(top.intended)} → ${cap(top.heard)} (${top.count}/${top.total}, ${pct(top.count / top.total)}).` : "";
-  const summary = `Same Words report (${r.players} sessions, ${r.guesses} guesses): ${solved} solved, ${match} emotion match.${conf} Live: ${location.origin}/report`;
+  const label = [language, voice].map(field => field.selectedOptions[0].textContent).join(" · ");
+  const summary = `Same Words · ${label} (${r.players} sessions, ${r.guesses} guesses). Cases solved ${solved}. Emotion match ${match}.${conf} ${location.origin}/report${location.search}`;
   try {
     await navigator.clipboard.writeText(summary);
+    if (r !== currentReport) return;
     el("copy-summary").textContent = "Copied!";
     setTimeout(() => { el("copy-summary").textContent = "Copy summary"; }, 1800);
   } catch {
-    el("sample").textContent = summary;
+    if (r === currentReport) el("sample").textContent = summary;
   }
 };
 el("export-json").onclick = () => {
@@ -174,14 +186,24 @@ el("export-csv").onclick = () => {
 async function load() {
   const request = ++latest;
   const params = new URLSearchParams();
+  if (language.value === "reader") params.set("cohort", "reader");
+  else if (language.value) params.set("language", language.value);
   if (voice.value) params.set("speaker", voice.value);
-  if (language.value) params.set("language", language.value);
-  const url = params.toString() ? "/api/report?" + params : "/api/report";
+  const path = params.size ? "/report?" + params : "/report";
+  history.replaceState(null, "", path + location.hash);
+  currentReport = null;
+  el("report").hidden = el("traffic-summary").hidden = true;
+  el("sample").textContent = "Loading anonymous results…";
+  el("cell-readout").textContent = "Tap a cell";
+  el("copy-summary").textContent = "Copy summary";
+  el("export-json").disabled = el("export-csv").disabled = el("copy-summary").disabled = true;
   try {
-    await cachedFetch(url, {
-      ttlMs: 20000,
-      onData: data => { if (latest === request) render(data); },
-    });
+    const response = await fetch("/api" + path);
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (latest !== request) return;
+    if (params.has("cohort") && !data.reader_rounds) throw Error();
+    render(data);
   } catch {
     if (latest !== request || currentReport) return;
     el("sample").textContent = "Could not load results. Refresh to retry.";
