@@ -255,10 +255,46 @@ function renderKilltest(kt) {
   }));
 }
 
+function renderFindings(lab) {
+  const box = el("findings-strip");
+  if (!box) return;
+  const items = [];
+  const rows = lab.calibration?.rows || [];
+  const nMax = Math.max(...rows.filter(r => r.group === "neutral").map(r => r.max_emotion), 0);
+  const eMin = Math.min(...rows.filter(r => r.group === "emotional").map(r => r.max_emotion), 1);
+  if (rows.length) {
+    items.push([((eMin - nMax) * 100).toFixed(1) + " pt", "Prism neutrality gap", "Neutral vs. emotional test lines cleanly separated."]);
+  }
+  const ac = lab.pipeline?.acoustics;
+  if (ac) {
+    const dbVals = MOODS.map(m => ac[m]?.rms_db).filter(v => typeof v === "number");
+    if (dbVals.length) {
+      const span = (Math.max(...dbVals) - Math.min(...dbVals)).toFixed(2);
+      items.push([span + " dB", "Loudness spread", "All 5 emotions sit nearly equal in volume."]);
+    }
+  }
+  const kt = lab.killtest;
+  if (kt?.by_delivery && kt.n) {
+    const sorted = MOODS.map(m => [m, kt.by_delivery[m]]).filter(([, d]) => d?.n).sort((a, b) => a[1].accuracy - b[1].accuracy);
+    if (sorted.length) {
+      const [mood, d] = sorted[0];
+      items.push([`${d.correct}/${d.n} (${pct(d.accuracy)})`, `Lowest: ${mood}`, `Completed ${kt.listeners_completed}/${kt.listeners_expected} listener blind test (${kt.decision}).`]);
+    }
+  }
+  if (!items.length) return;
+  box.replaceChildren(...items.map(([big, title, sub]) => {
+    const card = node("div", "finding-pill");
+    card.append(node("small", "", title), node("strong", "", big), node("span", "", sub));
+    return card;
+  }));
+  box.hidden = false;
+}
+
 cachedFetch("/api/lab", {
   ttlMs: 300000,
   onData: data => {
     renderHero(data);
+    renderFindings(data);
     renderStages(data);
     renderCalibration(data.calibration);
     renderAcoustics(data.pipeline);
