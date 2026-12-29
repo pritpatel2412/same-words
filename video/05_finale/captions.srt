@@ -1,0 +1,121 @@
+1
+00:00:00,400 --> 00:00:03,633
+Three suspects. Exactly the same words.
+
+2
+00:00:04,020 --> 00:00:06,330
+A bottle vanished by the river.
+
+3
+00:00:06,330 --> 00:00:09,750
+A witness says whoever took it
+sounded sad.
+
+4
+00:00:10,300 --> 00:00:20,300
+[A, B and C in Hindi]
+The bottle was on the stone.
+
+5
+00:00:21,220 --> 00:00:22,740
+Who would you pick?
+
+6
+00:00:24,000 --> 00:00:26,320
+I’m tagging A as angry,
+
+7
+00:00:26,320 --> 00:00:29,160
+B as happy, and C as sad.
+
+8
+00:00:29,160 --> 00:00:30,677
+Let’s go with C.
+
+9
+00:00:31,140 --> 00:00:32,810
+It was C.
+
+10
+00:00:32,810 --> 00:00:35,714
+Listen to the pause in that last line.
+
+11
+00:00:36,150 --> 00:00:39,750
+[C in Hindi, replay]
+The bottle was on the stone.
+
+12
+00:00:40,230 --> 00:00:42,100
+Here’s my scorecard.
+
+13
+00:00:42,100 --> 00:00:43,950
+If I send you this link,
+
+14
+00:00:43,950 --> 00:00:45,890
+you get the same case,
+
+15
+00:00:45,890 --> 00:00:48,067
+with none of my answers.
+
+16
+00:00:49,020 --> 00:00:51,220
+We built Same Words to test
+
+17
+00:00:51,220 --> 00:00:54,010
+Sarvam’s latest text-to-speech model.
+
+18
+00:00:54,010 --> 00:00:57,811
+Every guess tells us how
+the performance came across.
+
+19
+00:00:58,030 --> 00:01:02,360
+The text-only Reader solved
+three of eight cases.
+
+20
+00:01:02,360 --> 00:01:04,360
+With voices and a witness clue,
+
+21
+00:01:04,360 --> 00:01:07,130
+six of eight first guesses were right.
+
+22
+00:01:07,130 --> 00:01:08,779
+That’s a small sample.
+
+23
+00:01:09,080 --> 00:01:10,760
+But look at sadness.
+
+24
+00:01:10,760 --> 00:01:12,720
+Across these Hindi cases,
+
+25
+00:01:12,720 --> 00:01:16,640
+seven labels were for voices
+meant to sound sad.
+
+26
+00:01:16,640 --> 00:01:18,943
+Five of those labels were neutral.
+
+27
+00:01:20,000 --> 00:01:22,500
+That’s the part we’d test next.
+
+28
+00:01:22,500 --> 00:01:24,935
+When does sadness sound neutral?
+
+29
+00:01:25,300 --> 00:01:29,144
+Play a case and tell us what you hear.

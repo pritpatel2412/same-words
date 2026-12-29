@@ -1,0 +1,67 @@
+{
+  "observed": "2026-12-29T06:05:18.1584245+05:30",
+  "scope": "/api/report?cohort=reader",
+  "reader": {
+    "model": "gemma4",
+    "run_date": "2026-12-25",
+    "reader": {
+      "hits": 3,
+      "n": 8,
+      "interval": [
+        0.13684175946152105,
+        0.6942621454161982
+      ],
+      "early": true
+    },
+    "listeners": {
+      "hits": 6,
+      "n": 8,
+      "interval": [
+        0.40926987910258916,
+        0.9285223111419724
+      ],
+      "early": true
+    },
+    "chance": 0.3333
+  },
+  "solved": {
+    "hits": 6,
+    "n": 8,
+    "interval": [
+      0.40926987910258916,
+      0.9285223111419724
+    ],
+    "early": true
+  },
+  "sad": {
+    "counts": {
+      "neutral": 5,
+      "happy": 0,
+      "sad": 2,
+      "afraid": 0,
+      "angry": 0
+    },
+    "hits": 2,
+    "n": 7,
+    "interval": [
+      0.08221716570901548,
+      0.6410709098517873
+    ],
+    "early": true
+  },
+  "match": {
+    "hits": 15,
+    "n": 24,
+    "interval": [
+      0.42709619037907065,
+      0.7884086656636855
+    ],
+    "early": false
+  },
+  "caseId": "c07",
+  "portraits": [
+    0,
+    1,
+    2
+  ]
+}
