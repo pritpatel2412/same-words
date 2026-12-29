@@ -10,14 +10,14 @@
   <link rel="preload" href="/assets/noto-devanagari.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/scenes.webp" as="image">
   <link rel="preload" href="/assets/portraits.webp" as="image">
-  <link rel="stylesheet" href="/assets/game.css?v=2">
+  <link rel="stylesheet" href="/assets/game.css?v=3">
   <link rel="stylesheet" href="/assets/voices.css?v=16">
   <link rel="stylesheet" href="/assets/dialogs.css?v=16">
   <link rel="stylesheet" href="/assets/languages.css?v=16">
   <link rel="stylesheet" href="/assets/share.css?v=8">
   <link rel="stylesheet" href="/assets/shell.css?v=18">
   <link rel="stylesheet" href="/assets/onboard.css?v=5">
-  <script src="/assets/game.js?v=22" type="module"></script>
+  <script src="/assets/game.js?v=23" type="module"></script>
   <script src="/assets/onboard.js?v=4" type="module"></script>
 </head>
 <body>
@@ -77,6 +77,16 @@
   </header>
   <main class="wrap wrap-top">
     <div id="load" role="status">मामला खुल रहा है…</div>
+    <section id="empty-cases" aria-labelledby="empty-title" aria-live="polite" hidden>
+      <h2 id="empty-title"></h2>
+      <p id="empty-note"></p>
+      <div>
+        <a id="play-online" class="pill primary" rel="noreferrer" hidden>
+          <span></span><svg aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+        <a id="read-results" class="pill" href="/lab#reader-card"></a>
+      </div>
+    </section>
     <button id="retry" class="pill" hidden>फिर कोशिश करें</button>
     <div id="invitation" class="invitation" hidden><span></span><a href="/"></a></div>
     <div id="round" hidden>

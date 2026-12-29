@@ -118,7 +118,7 @@ def report(language: str | None = Query(default=None, pattern="^[a-z]{2}-IN$"),
     result = summarise(rows, speaker=speaker)
     # Keep other languages reachable when the page opens on this comparison.
     result["languages"] = sorted({row[2] for row in all_rows})
-    return {**result, "reader_rounds": run.n}
+    return {**result, "reader_rounds": run.n, "covered_rounds": len({row[-1] for row in rows})}
 
 
 @router.get("/report", include_in_schema=False)

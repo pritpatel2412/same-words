@@ -34,6 +34,7 @@ def test_reader_scope_excludes_other_hindi_rounds_and_restores_filters(tmp_path,
         report = response.json()
         assert report["languages"] == ["gu-IN", "hi-IN"]
         assert report["guesses"] == report["reader_rounds"] == 2
+        assert report["covered_rounds"] == 2
         assert report["solved"]["hits"] == 1 and report["match"]["n"] == 6
         assert report["traffic"]["unknown"] == 1
         assert "private-session" not in json.dumps(report) and "c01" not in json.dumps(report)
@@ -41,7 +42,17 @@ def test_reader_scope_excludes_other_hindi_rounds_and_restores_filters(tmp_path,
         assert voice["solved"] == report["solved"] and voice["match"]["n"] == 2
         assert client.get("/api/report?language=hi-IN").json()["guesses"] == 3
         assert client.get("/api/report").json()["guesses"] == 4
+        assert "covered_rounds" not in client.get("/api/report").json()
         assert client.get("/api/report?cohort=other").status_code == 422
         assert client.get(path + "&language=gu-IN").status_code == 422
+        # A saved run can include rounds never played and multiple sessions on one round.
+        with closing(sqlite3.connect(tmp_path / "guesses.db")) as db, db:
+            db.execute("UPDATE game_guesses SET case_id='c01', session='second' WHERE case_id='c02'")
+        database.bump_read_epoch()
+        sparse = client.get(path + "&speaker=0").json()
+        assert sparse["guesses"] == sparse["players"] == sparse["reader_rounds"] == 2
+        assert sparse["covered_rounds"] == 1
+        monkeypatch.setattr(statistics, "read_results", list)
+        assert client.get(path).json()["covered_rounds"] == 0
         snapshot.write_text("{}")
         assert client.get(path).status_code == 404

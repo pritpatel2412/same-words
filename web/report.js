@@ -79,6 +79,18 @@ function drawRing(target, ratio, chance) {
     <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#09f" stroke-width="2.5" stroke-linecap="round"/>
   </svg>`;
 }
+function sampleSize(report) {
+  const sessions = report.players === 1 ? "1 session" : report.players + " sessions";
+  const guesses = report.guesses === 1 ? "1 first guess" : report.guesses + " first guesses";
+  const parts = [sessions, guesses];
+  if (report.reader_rounds && Number.isInteger(report.covered_rounds)) {
+    const cases = report.reader_rounds === 1 ? "case" : "cases";
+    parts.push(`${report.covered_rounds} of ${report.reader_rounds} Hindi ${cases}`);
+  }
+  if (report.guesses < 20) parts.push("early signal");
+  return parts.join(" · ");
+}
+
 function render(report) {
   currentReport = report;
   el("export-json").disabled = el("export-csv").disabled = el("copy-summary").disabled = false;
@@ -87,9 +99,7 @@ function render(report) {
       language.add(new Option(languages[lang]?.[1] || lang, lang));
     }
   }
-  const sessions = report.players + (report.players === 1 ? " session" : " sessions");
-  const scope = report.reader_rounds ? `Reader · ${report.reader_rounds} Hindi rounds · ` : "";
-  el("sample").textContent = scope + sessions + " · " + report.guesses + (report.guesses === 1 ? " guess" : " guesses") + (report.guesses < 20 ? " · early signal" : "");
+  el("sample").textContent = (report.reader_rounds ? "Reader · " : "") + sampleSize(report);
   const traffic = el("traffic-summary");
   if (traffic && report.traffic) {
     const {browser_like, automation_hint, unknown} = report.traffic;
@@ -159,7 +169,7 @@ el("copy-summary").onclick = async () => {
   const top = (r.top_confusions || [])[0];
   const conf = top ? ` Top confusion: ${cap(top.intended)} → ${cap(top.heard)} (${top.count}/${top.total}, ${pct(top.count / top.total)}).` : "";
   const label = [language, voice].map(field => field.selectedOptions[0].textContent).join(" · ");
-  const summary = `Same Words · ${label} (${r.players} sessions, ${r.guesses} guesses). Cases solved ${solved}. Emotion match ${match}.${conf} ${location.origin}/report${location.search}`;
+  const summary = `Same Words · ${label} (${sampleSize(r)}). Cases solved ${solved}. Emotion match ${match}.${conf} ${location.origin}/report${location.search}`;
   try {
     await navigator.clipboard.writeText(summary);
     if (r !== currentReport) return;

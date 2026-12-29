@@ -1,4 +1,4 @@
-"""Public comparison of text-only predictions and first guesses on the same cases."""
+"""Compare a text-only run with first guesses drawn from its case list."""
 
 import json
 
@@ -11,16 +11,18 @@ from pipeline.config import DATA
 
 
 def comparison(snapshot: ReaderSnapshot, counts: dict[str, tuple[int, int]]) -> dict:
-    hits = total = 0
+    hits = total = covered = 0
     for case_id in snapshot.case_ids:
         correct, attempts = counts.get(case_id, (0, 0))
         hits += correct
         total += attempts
+        covered += int(attempts > 0)
     return {
         "model": snapshot.model,
         "run_date": snapshot.run_date,
         "reader": metric(snapshot.hits, snapshot.n),
         "listeners": metric(hits, total),
+        "covered_rounds": covered,
         "chance": round(1 / 3, 4),
     }
 

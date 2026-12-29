@@ -19,7 +19,7 @@ function report(params) {
     return [mood, { ...metric(n, n), counts }];
   }));
   return { players: 1, guesses, solved: metric(1, guesses), match: metric(labels, labels), matrix,
-    languages: ["hi-IN", "gu-IN"], reader_rounds: reader ? 8 : null };
+    languages: ["hi-IN", "gu-IN"], reader_rounds: reader ? 8 : null, covered_rounds: reader ? 1 : null };
 }
 
 async function test(browser, width) {
@@ -29,6 +29,7 @@ async function test(browser, width) {
   page.setDefaultTimeout(6000);
   const errors = [];
   let votes = 5;
+  let coverage = 1;
   page.on("pageerror", err => errors.push(err.message));
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
     value: { writeText: async text => { window.copied = text; } }
@@ -40,7 +41,8 @@ async function test(browser, width) {
     if (/^\/assets\/[\w.-]+$/.test(p)) return route.fulfill({ path: path.join(web, path.basename(p)) });
     if (p === "/api/lab") return route.fulfill({ json: lab });
     if (p === "/api/reader") return route.fulfill({ json: {
-      model: "gemma4", reader: metric(3, 8), listeners: metric(1, 2), chance: 1/3
+      model: "gemma4", reader: metric(3, 8), listeners: coverage ? metric(1, 2) : metric(0, 0),
+      covered_rounds: coverage, chance: 1/3
     } });
     if (p === "/api/duel/stats") return route.fulfill({ json: {
       total_duels: 1, total_votes: votes, human: metric(votes && 3, votes),
@@ -64,11 +66,14 @@ async function test(browser, width) {
     assert.equal(await el("#language").inputValue(), language);
     assert.equal(await el("#voice").inputValue(), speaker);
     assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams), query);
-    assert.equal((await el("#sample").innerText()).includes("8 Hindi rounds"), language === "reader");
+    assert.equal((await el("#sample").innerText()).includes("1 of 8 Hindi cases"), language === "reader");
     await fit();
   };
 
   await page.goto(origin + "/lab");
+  await el("#reader-coverage").waitFor();
+  assert.match(await el("#reader-coverage").innerText(), /2 first guesses across 1 of 8 Hindi cases/);
+  assert.match(await el("#reader-method").innerText(), /more weight/);
   const duel = el("#duel-evidence"), rows = duel.locator(".cc-row");
   await duel.locator('a[href="/duel"]').waitFor();
   await rows.nth(2).waitFor();
@@ -90,6 +95,8 @@ async function test(browser, width) {
   await page.waitForFunction(() => window.copied);
   const copy = await page.evaluate(() => window.copied);
   assert.match(copy, /Reader.*Voice 1/);
+  assert.match(copy, /1 of 8 Hindi cases/);
+  assert.match(copy, /2 first guesses/);
   const url = new URL(copy.match(/https:\/\/\S+/)[0]);
   assert.equal(url.origin + url.pathname, origin + "/report");
   assert.deepEqual(Object.fromEntries(url.searchParams), filter);
@@ -100,9 +107,13 @@ async function test(browser, width) {
   assert.match(await el("#match-ci").innerText(), /^1\/1/);
 
   votes = 0;
+  coverage = 0;
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(origin + "/lab");
   await duel.getByText(/No votes yet/i).waitFor();
+  await el("#reader-coverage").waitFor();
+  assert.match(await el("#reader-coverage").innerText(), /0 of 8 Hindi cases/);
+  assert.doesNotMatch(await el("#reader-card").innerText(), /more weight|same set/);
   assert.equal(await rows.count(), 0);
   await fit();
   assert.deepEqual(errors, []);

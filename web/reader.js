@@ -36,15 +36,25 @@ async function load() {
       chart.textContent = "No transcript-only run has been published.";
       return;
     }
+    const n = result.listeners.n;
+    const covered = result.covered_rounds;
+    const coverage = document.getElementById("reader-coverage");
+    if (Number.isInteger(covered)) {
+      const cases = result.reader.n === 1 ? "case" : "cases";
+      const guesses = n === 1 ? "first guess" : "first guesses";
+      coverage.textContent = `${n} ${guesses} across ${covered} of ${result.reader.n} Hindi ${cases}`;
+      coverage.hidden = false;
+    }
     chart.replaceChildren(
       displayScore("The Reader · text only", result.reader),
       displayScore("Players · audio + clue", result.listeners),
       bar("Random guess", result.chance, "33.3%", true)
     );
     const model = result.model === "gemma4" ? "Gemma 4 31B" : result.model;
-    method.textContent = model + " on Token Factory received the same Hindi transcript for A, B and C in each round. " +
-      "The identical words give it no way to tell the suspects apart. Players receive voices and a witness clue. " +
-      `Both scores cover the same set of ${result.reader.n} rounds. Player counts are first guesses. The model sample is small.`;
+    method.textContent = model + " on Token Factory guessed once per case. The three transcripts are identical, " +
+      "so text alone gives no clue. Players hear the voices and get a witness clue. " +
+      (n > covered ? "Each first guess counts, so popular cases carry more weight. " : "") +
+      "The model sample is small.";
     method.hidden = false;
     document.getElementById("reader-report").hidden = false;
   } catch {

@@ -104,6 +104,8 @@ h3 { font-size: 17px; font-weight: 500; letter-spacing: -.02em; margin: 10px 0 6
 .kt-row .fill { display: block; height: 100%; border-radius: 100px; background: var(--ink); }
 .kt-row span:last-child { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .chance-compare { display: grid; gap: 14px; margin: 20px 0; }
+#reader-coverage { border-top: 1px solid var(--lift); padding-top: 16px; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#reader-method { margin-top: 8px; line-height: 1.5; font-size: 13px; }
 .cc-row { display: grid; gap: 6px; font-size: 13px; }
 .cc-row div:first-child { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .cc-row .track { height: 10px; border-radius: 100px; background: var(--lift); overflow: hidden; }

@@ -38,7 +38,7 @@
 
 - **Prism neutrality calibration:** 10/10 neutral lines passed and 10/10 emotional lines rejected (threshold: ≤30% max non-neutral; highest approved case score: 3.1%).
 - **Saaras round-trip word check:** 68/72 approved clips at 0% word error rate (gate limit: ≤0.25).
-- **Completed human validation test (3/3 listeners, 90/90 blind labels):** **37/90 (41.1%)** overall vs. 20% chance (`afraid` 10/18 · 55.6%, `angry` 10/18 · 55.6%, `happy` 7/18 · 38.9%, `neutral` 6/18 · 33.3%, `sad` 4/18 · 22.2%; decision: `replan` under the strict 60% bar). Live player tags confirm the same `sad` bottleneck (`5/7` heard `sad` as `neutral`).
+- **Completed human validation test (3/3 listeners, 90/90 blind labels):** **37/90 (41.1%)** overall vs. 20% chance (`afraid` 10/18 · 55.6%, `angry` 10/18 · 55.6%, `happy` 7/18 · 38.9%, `neutral` 6/18 · 33.3%, `sad` 4/18 · 22.2%). This fell below the 60% target. In the separate [December 29 Reader snapshot](video/05_finale/evidence.json), 5 of 7 tags for intended `sad` clips were `neutral`. That small sample is an early signal.
 
 ## Try it with a friend
 
@@ -79,7 +79,9 @@ python -m pytest -q
 
 With Node 22.7 or later, run `node --test tests/waveform.test.mjs` to check the client waveform logic. The browser app has no Node build step.
 
-The [live game](https://same-words-ten.vercel.app/) needs no credentials. A fresh clone has no private answer key or generated WAVs. To generate your own catalogue, copy `.env.example` to `.env`, use the SDK version in your Sarvam onboarding guide and configure your authorized `SARVAM_API_KEY` and `SARVAM_TTS_MODEL`. The following preparation commands make paid calls on cache misses.
+The [live game](https://same-words-ten.vercel.app/) needs no credentials. A fresh clone has no private answer key or generated WAVs. Run `python -m uvicorn api.main:app` and open [the local game](http://127.0.0.1:8000/?ui=en). From the empty screen, open the saved text-only test locally or choose **Play online** for the hosted recordings. Local first guesses start at zero.
+
+To generate your own catalogue, copy `.env.example` to `.env`, use the SDK version in your Sarvam onboarding guide and configure your authorized `SARVAM_API_KEY` and `SARVAM_TTS_MODEL`. The following preparation commands make paid calls on cache misses.
 
 ```sh
 python -m pipeline.prepare_cases prepare
@@ -120,7 +122,9 @@ Never commit `.env`, recordings, private catalogues or deployment archives.
 
 ## Reproduce The Reader control
 
-Run `python -m pipeline.reader` after approving the Hindi catalogue. Each Token Factory request contains only the shared statement under three suspect labels. Python checks the returned letter against the stored answer and exports aggregate results to `data/reader_snapshot.json`. The [lab](https://same-words-ten.vercel.app/lab#reader-card) compares the measured score with live first guesses on the same rounds and a one-in-three random baseline.
+Run `python -m pipeline.reader` after approving the Hindi catalogue. Each Token Factory request contains only the shared statement under three suspect labels. Python checks the returned letter against the stored answer and exports aggregate results to `data/reader_snapshot.json`.
+
+The [Lab](https://same-words-ten.vercel.app/lab#reader-card) shows one text prediction per case alongside the one-in-three chance baseline. The listening score counts the first guess per session and case, so popular cases carry more weight. The Lab and [filtered report](https://same-words-ten.vercel.app/report?cohort=reader) show how many distinct cases have at least one guess. Equal guess counts can still cover different cases.
 
 ## Run the listening test
 

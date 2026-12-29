@@ -1,5 +1,5 @@
 import "./motion.js";
-import { sceneText, setupLocale, switchLanguage, t } from "./locale.js?v=19";
+import { sceneText, setupLocale, switchLanguage, t, ui } from "./locale.js?v=19";
 import { caseList, initialCase, wireScore } from "./challenge.js?v=18";
 import { playerGroup } from "./playback.js?v=12";
 import { faceIcon, gallery, help, labels, setArt, setPortrait, spokenMenu, verdict } from "./panels.js?v=15";
@@ -28,7 +28,8 @@ async function api(path, init) {
   if (!response.ok) throw new Error();
   return response.json();
 }
-async function fetchInventory() {
+async function fetchInventory(refresh) {
+  if (refresh) return api("cases", {cache: "no-store"});
   return cachedFetch("/api/cases", { ttlMs: 300000 });
 }
 async function fetchCase(caseId) {
@@ -145,16 +146,49 @@ function display() {
   picker.disabled = false;
   round.classList.add("enter");
 }
-async function openCase(id) {
+function showEmptyInventory() {
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  byId("empty-title").textContent = t("अभी कोई मामला उपलब्ध नहीं है", "No cases available yet", "હાલમાં કોઈ કેસ ઉપલબ્ધ નથી");
+  byId("empty-note").textContent = local ? t(
+    "इस कॉपी में रिकॉर्डिंग शामिल नहीं हैं। ऑनलाइन खेलें या यहाँ प्रयोग के नतीजे देखें।",
+    "Recordings are separate from the source code. Play online or explore the results here.",
+    "સોર્સ કોડમાં રેકૉર્ડિંગ સામેલ નથી. ઑનલાઇન રમો અથવા અહીં પ્રયોગનાં પરિણામ જુઓ."
+  ) : t(
+    "क्या सिर्फ़ शब्दों से मामला सुलझ सकता है? लैब में इस प्रयोग के नतीजे देखें।",
+    "Could the words alone give away the culprit? See what happened when we tested it.",
+    "શું માત્ર શબ્દોથી ગુનેગારને ઓળખી શકાય? લૅબમાં આ પ્રયોગનાં પરિણામ જુઓ."
+  );
+  byId("read-results").textContent = t("प्रयोग के नतीजे देखें", "See the text-only test", "પ્રયોગનાં પરિણામ જુઓ");
+  if (local) {
+    const play = byId("play-online");
+    play.querySelector("span").textContent = t("ऑनलाइन खेलें", "Play online", "ઑનલાઇન રમો");
+    play.href = "https://same-words-ten.vercel.app/?ui=" + ui;
+    play.hidden = false;
+  }
+  byId("empty-cases").hidden = false;
+}
+function offerRetry(id) {
+  byId("load").hidden = true;
+  byId("retry").hidden = false;
+  byId("retry").onclick = () => openCase(id, true);
+}
+async function openCase(id, refresh = false) {
   const previous = data;
   player?.destroy();
-  picker.disabled = round.hidden = byId("retry").hidden = true;
+  picker.disabled = round.hidden = byId("empty-cases").hidden = byId("retry").hidden = true;
   round.classList.remove("enter");
   message("");
   byId("load").hidden = false;
   try {
-    inventory ??= await fetchInventory();
+    inventory ??= await fetchInventory(refresh);
     cases = caseList(inventory);
+    if (!inventory.length) {
+      clearCache("/api/cases");
+      inventory = null;
+      showEmptyInventory();
+      offerRetry(id);
+      return;
+    }
     if (!cases.length) {
       inventory = null;
       throw new Error("empty");
@@ -168,10 +202,8 @@ async function openCase(id) {
       window.scrollTo(0, 0);
     }
   } catch (error) {
-    byId("load").hidden = true;
     message(error.message === "empty" ? t("अभी कोई मामला उपलब्ध नहीं है।", "No cases available yet.", "હાલમાં કોઈ કેસ ઉપલબ્ધ નથી.") : t("मामला नहीं खुल सका।", "Could not load the case.", "કેસ ખૂલી શક્યો નથી."));
-    byId("retry").hidden = false;
-    byId("retry").onclick = () => openCase(id);
+    offerRetry(id);
   }
 }
 function reveal() {

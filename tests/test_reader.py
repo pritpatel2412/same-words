@@ -31,3 +31,16 @@ def test_text_only_requests_and_public_aggregate(tmp_path):
     data = comparison(ReaderSnapshot.model_validate(result), {"c01": (2, 3), "c11": (7, 10)})
     assert data["listeners"]["hits"] == 2 and data["listeners"]["n"] == 3
     assert "case_ids" not in data
+
+
+def test_reader_coverage_counts_distinct_cases_with_guesses():
+    run = ReaderSnapshot(model="gemma4", case_ids=["c01", "c02"], hits=1, n=2, run_date="2026-12-25")
+    counts = {"c02": (0, 0), "c03": (3, 4)}
+    assert comparison(run, counts)["covered_rounds"] == 0
+    counts["c01"] = (6, 8)
+    single = comparison(run, counts)
+    assert single["covered_rounds"] == 1
+    assert single["listeners"]["n"] == 8
+    assert single["reader"]["n"] == 2
+    counts["c02"] = (0, 1)
+    assert comparison(run, counts)["covered_rounds"] == 2

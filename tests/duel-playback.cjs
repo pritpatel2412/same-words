@@ -93,7 +93,8 @@ async function test(browser, width) {
   await page.waitForFunction(() => document.querySelector("#audio-A").currentTime > 0.1);
   await el("#play-A").click();
   assert.ok(await el("#audio-A").evaluate(a => a.paused && !a.ended));
-  assert.equal(await el("#play-A").getAttribute("aria-label"), "Resume clip A");
+  // paused flips synchronously. Chrome dispatches the pause event on a later task.
+  await el('#play-A[aria-label="Resume clip A"]').waitFor();
   await locked("#tags-A button, #vote-duel");
   await el("#play-A").click();
   await heard("A");
