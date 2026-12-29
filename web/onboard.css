@@ -1,0 +1,66 @@
+/* Echo interactive onboarding guide bot (DESIGN.md palette) */
+.echo-spot {
+  position: relative;
+  z-index: 45;
+  box-shadow: 0 0 0 2.5px var(--focus), 0 0 0 8px rgb(0 153 255 / 18%) !important;
+  border-radius: 20px;
+  transition: box-shadow .25s var(--ease);
+}
+.echo-guide {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 90;
+  width: min(350px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: #141414;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), inset 0 0 0 1px rgb(255 255 255 / 10%), 0 22px 54px rgb(0 0 0 / 72%);
+  animation: echo-in .28s var(--ease);
+}
+@keyframes echo-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.echo-head { display: grid; grid-template-columns: 46px 1fr 32px; gap: 12px; align-items: center; }
+.echo-name { display: block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7cd0ff; }
+.echo-head strong { display: block; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.echo-x { width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 20px; display: grid; place-items: center; }
+.echo-x:hover { background: var(--lift); color: var(--ink); }
+.echo-body { margin: 8px 0 12px; font-size: 13px; color: #c7c7cc; line-height: 1.45; }
+.echo-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.echo-dots { display: inline-flex; gap: 5px; }
+.echo-dots i { width: 6px; height: 6px; border-radius: 100px; background: #333; transition: width .2s var(--ease), background .2s; }
+.echo-dots i.on { width: 18px; background: var(--focus); }
+.echo-actions { display: inline-flex; align-items: center; gap: 8px; }
+.echo-skip { min-height: 36px; padding: 0 10px; font-size: 12px; color: var(--muted); font-weight: 500; }
+.echo-skip:hover { color: var(--ink); }
+.echo-next { min-height: 36px; padding: 0 14px; font-size: 13px; }
+
+/* Cute minimal animated Echo bot avatar */
+.echo-bot {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #251954, #6a4cf5);
+  box-shadow: inset 0 1px rgb(255 255 255 / 26%), 0 6px 18px rgb(106 76 245 / 32%);
+  display: grid;
+  place-items: center;
+  animation: echo-bob 2.2s ease-in-out infinite;
+}
+@keyframes echo-bob { 50% { transform: translateY(-2px); } }
+.echo-antenna { position: absolute; top: -6px; width: 2px; height: 6px; background: #7cd0ff; border-radius: 2px; }
+.echo-antenna::after { content: ""; position: absolute; top: -4px; left: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.echo-face { display: flex; gap: 7px; margin-top: -3px; }
+.echo-face i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: echo-blink 4s ease-in-out infinite; }
+@keyframes echo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
+.echo-waves { position: absolute; bottom: 7px; display: inline-flex; gap: 2px; align-items: flex-end; height: 6px; }
+.echo-waves b { width: 2px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 85%); animation: echo-wave .9s ease-in-out infinite alternate; }
+.echo-waves b:nth-child(2) { animation-delay: -.3s; height: 6px; }
+.echo-waves b:nth-child(3) { animation-delay: -.6s; }
+@keyframes echo-wave { to { height: 2px; } }
+
+@media (max-width: 540px) {
+  .echo-guide { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .echo-guide, .echo-bot, .echo-face i, .echo-waves b { animation: none !important; }
+}
