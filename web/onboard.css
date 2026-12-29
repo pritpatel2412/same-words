@@ -1,4 +1,4 @@
-/* Echo interactive onboarding guide bot (DESIGN.md palette) */
+/* Echo interactive detective companion (DESIGN.md palette) */
 .echo-spot {
   position: relative;
   z-index: 45;
@@ -6,61 +6,125 @@
   border-radius: 20px;
   transition: box-shadow .25s var(--ease);
 }
-.echo-guide {
+.echo-dock {
   position: fixed;
-  right: 20px;
-  bottom: 24px;
+  right: 18px;
+  bottom: 18px;
   z-index: 90;
-  width: min(350px, calc(100vw - 24px));
-  padding: 14px 16px;
-  border-radius: 22px;
-  background: #141414;
-  box-shadow: inset 0 1px rgb(255 255 255 / 12%), inset 0 0 0 1px rgb(255 255 255 / 10%), 0 22px 54px rgb(0 0 0 / 72%);
-  animation: echo-in .28s var(--ease);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
 }
-@keyframes echo-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
-.echo-head { display: grid; grid-template-columns: 46px 1fr 32px; gap: 12px; align-items: center; }
-.echo-name { display: block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7cd0ff; }
-.echo-head strong { display: block; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.25; }
-.echo-x { width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 20px; display: grid; place-items: center; }
+.echo-dock > * { pointer-events: auto; }
+
+/* Floating clickable Echo character */
+.echo-buddy {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, rgb(106 76 245 / 26%), transparent 70%);
+  filter: drop-shadow(0 10px 22px rgb(0 0 0 / 55%));
+  animation: echo-float 3s ease-in-out infinite;
+  transition: transform .2s var(--ease);
+}
+.echo-buddy:hover { transform: scale(1.1) rotate(-4deg); }
+.echo-buddy:active { transform: scale(.93); }
+.echo-buddy.echo-hop { animation: echo-hop .45s var(--ease); }
+.echo-char { width: 72px; height: 72px; display: block; overflow: visible; stroke: none; }
+.echo-char text { stroke: none; }
+@keyframes echo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes echo-hop {
+  0% { transform: scale(1, 1) translateY(0); }
+  30% { transform: scale(1.12, .88) translateY(3px); }
+  65% { transform: scale(.94, 1.08) translateY(-10px); }
+  100% { transform: scale(1, 1) translateY(0); }
+}
+
+/* Arms wave gently; right arm waves enthusiastically on cheer/hover */
+.echo-arm-l { transform-origin: 17px 52px; animation: echo-sway 2.8s ease-in-out infinite alternate; }
+.echo-arm-r { transform-origin: 71px 52px; animation: echo-sway 2.8s ease-in-out infinite alternate-reverse; }
+@keyframes echo-sway { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+.echo-buddy:hover .echo-arm-r,
+.echo-dock[data-mood="cheer"] .echo-arm-r { animation: echo-wave-arm .36s ease-in-out infinite alternate; }
+@keyframes echo-wave-arm { from { transform: rotate(-28deg); } to { transform: rotate(16deg); } }
+
+/* Blinking eyes & cheer happy-eyes swap */
+.echo-happy-eyes { opacity: 0; transition: opacity .15s; }
+.echo-eyes { transform-origin: 44px 43px; animation: echo-blink 4.5s ease-in-out infinite; transition: opacity .15s; }
+@keyframes echo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+.echo-dock[data-mood="cheer"] .echo-eyes { opacity: 0; }
+.echo-dock[data-mood="cheer"] .echo-happy-eyes { opacity: 1; }
+
+/* Listening mood pulses headphones & dancing mouth */
+.echo-dock[data-mood="listen"] .echo-cup { filter: drop-shadow(0 0 6px #0099ff); fill: #4fc3ff; }
+.echo-mouth rect { transform-origin: center 55px; animation: echo-talk 1.2s ease-in-out infinite alternate; }
+.echo-mouth rect:nth-child(2) { animation-delay: -.25s; }
+.echo-mouth rect:nth-child(3) { animation-delay: -.5s; }
+.echo-dock[data-mood="listen"] .echo-mouth rect { animation-duration: .28s; }
+@keyframes echo-talk { from { transform: scaleY(.45); } to { transform: scaleY(1.25); } }
+
+/* Sparkles pop on hover / cheer */
+.echo-spark { opacity: 0; transform-origin: center; transition: opacity .2s; }
+.echo-buddy:hover .echo-spark,
+.echo-dock[data-mood="cheer"] .echo-spark { opacity: 1; animation: echo-twinkle .9s ease-in-out infinite alternate; }
+.echo-spark.s2 { animation-delay: -.35s; }
+@keyframes echo-twinkle { from { transform: scale(.75); } to { transform: scale(1.2); } }
+
+/* Speech bubble / tour card anchored right above Echo */
+.echo-bubble {
+  position: relative;
+  width: min(330px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: #141414;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), inset 0 0 0 1px rgb(255 255 255 / 10%), 0 18px 46px rgb(0 0 0 / 70%);
+  animation: echo-pop .24s var(--ease);
+  transform-origin: bottom right;
+}
+.echo-bubble::after {
+  content: "";
+  position: absolute;
+  right: 28px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: #141414;
+  border-right: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  transform: rotate(45deg);
+}
+@keyframes echo-pop { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+.echo-tour-top { display: flex; justify-content: space-between; align-items: center; }
+.echo-name { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7cd0ff; }
+.echo-title { display: block; font-size: 15px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+.echo-x { position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); font-size: 19px; display: grid; place-items: center; }
+.echo-tour-top .echo-x { position: static; }
 .echo-x:hover { background: var(--lift); color: var(--ink); }
-.echo-body { margin: 8px 0 12px; font-size: 13px; color: #c7c7cc; line-height: 1.45; }
+.echo-body { margin: 8px 22px 12px 0; font-size: 13px; color: #d0d0d5; line-height: 1.45; }
+.echo-bubble.is-tour .echo-body { margin-right: 0; }
+.echo-mini-links { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; }
+.echo-mini-links button { color: #7cd0ff; font-weight: 500; min-height: 28px; padding: 0; }
+.echo-mini-links button:hover { color: #fff; }
 .echo-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .echo-dots { display: inline-flex; gap: 5px; }
 .echo-dots i { width: 6px; height: 6px; border-radius: 100px; background: #333; transition: width .2s var(--ease), background .2s; }
 .echo-dots i.on { width: 18px; background: var(--focus); }
 .echo-actions { display: inline-flex; align-items: center; gap: 8px; }
-.echo-skip { min-height: 36px; padding: 0 10px; font-size: 12px; color: var(--muted); font-weight: 500; }
+.echo-skip { min-height: 36px; padding: 0 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
 .echo-skip:hover { color: var(--ink); }
 .echo-next { min-height: 36px; padding: 0 14px; font-size: 13px; }
 
-/* Cute minimal animated Echo bot avatar */
-.echo-bot {
-  position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #251954, #6a4cf5);
-  box-shadow: inset 0 1px rgb(255 255 255 / 26%), 0 6px 18px rgb(106 76 245 / 32%);
-  display: grid;
-  place-items: center;
-  animation: echo-bob 2.2s ease-in-out infinite;
-}
-@keyframes echo-bob { 50% { transform: translateY(-2px); } }
-.echo-antenna { position: absolute; top: -6px; width: 2px; height: 6px; background: #7cd0ff; border-radius: 2px; }
-.echo-antenna::after { content: ""; position: absolute; top: -4px; left: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
-.echo-face { display: flex; gap: 7px; margin-top: -3px; }
-.echo-face i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: echo-blink 4s ease-in-out infinite; }
-@keyframes echo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
-.echo-waves { position: absolute; bottom: 7px; display: inline-flex; gap: 2px; align-items: flex-end; height: 6px; }
-.echo-waves b { width: 2px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 85%); animation: echo-wave .9s ease-in-out infinite alternate; }
-.echo-waves b:nth-child(2) { animation-delay: -.3s; height: 6px; }
-.echo-waves b:nth-child(3) { animation-delay: -.6s; }
-@keyframes echo-wave { to { height: 2px; } }
-
 @media (max-width: 540px) {
-  .echo-guide { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 14px 16px; }
+  .echo-dock { right: 12px; bottom: 12px; }
+  .echo-buddy, .echo-char { width: 58px; height: 58px; }
+  .echo-bubble { width: calc(100vw - 24px); }
+  .echo-bubble::after { right: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .echo-guide, .echo-bot, .echo-face i, .echo-waves b { animation: none !important; }
+  .echo-buddy, .echo-arm-l, .echo-arm-r, .echo-eyes, .echo-mouth rect, .echo-spark, .echo-bubble { animation: none !important; }
 }
